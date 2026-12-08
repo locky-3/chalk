@@ -1,0 +1,27 @@
+{
+  "name": "@chalk/i18n",
+  "version": "0.1.0",
+  "description": "Chalk i18n: en/pl UI dictionaries, glossary, locale-aware number formatting, KaTeX macros",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/src/index.d.ts", "default": "./dist/src/index.js" },
+    "./glossary.json": "./glossary.json"
+  },
+  "files": ["dist", "glossary.json"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@chalk/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

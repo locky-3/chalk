@@ -1,0 +1,13 @@
+[project]
+name = "chalk-python"
+version = "0.1.0"
+description = "Chalk Python helpers: SymPy answer checking (sympy_check.py) and the code tracer (tracer.py)"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = ["sympy>=1.13"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

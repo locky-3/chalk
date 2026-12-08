@@ -1,0 +1,91 @@
+import type { MessageKey } from "./en.js";
+
+/** Polish UI dictionary. Must define every key of `en` (enforced by the type). */
+export const pl: Record<MessageKey, string> = {
+  "app.name": "Chalk",
+  "app.tagline": "Interaktywne lekcje",
+  "app.loading": "Wczytywanie lekcji…",
+  "app.waiting": "Czekam na lekcję od agenta…",
+  "app.connected": "Połączono",
+  "app.disconnected": "Rozłączono — ponawiam połączenie…",
+  "app.error": "Coś poszło nie tak",
+
+  "header.language": "Język",
+  "header.theme": "Motyw",
+  "header.theme.light": "Jasny",
+  "header.theme.dark": "Ciemny",
+  "header.theme.system": "Systemowy",
+
+  "badge.notTranslated": "brak tłumaczenia",
+  "badge.level": "Poziom",
+  "badge.subject": "Przedmiot",
+
+  "subject.physics": "Fizyka",
+  "subject.math": "Matematyka",
+  "subject.cs": "Informatyka",
+
+  "level.basic": "Podstawa",
+  "level.extended": "Rozszerzenie",
+  "level.university": "Studia",
+
+  "section.hook": "Intuicja",
+  "section.prediction": "Twoje przewidywanie",
+  "section.explore": "Eksperymentuj",
+  "section.steps": "Krok po kroku",
+  "section.misconceptions": "Częste błędy",
+  "section.check": "Sprawdź się",
+  "section.summary": "Podsumowanie",
+
+  "prediction.prompt": "Zgadnij, zanim zobaczysz symulację.",
+  "prediction.placeholder": "Wpisz swoją odpowiedź…",
+  "prediction.commit": "Zatwierdzam",
+  "prediction.locked": "Wizualizacja odblokuje się po zatwierdzeniu odpowiedzi.",
+  "prediction.yourGuess": "Twoja odpowiedź",
+  "prediction.correct": "Dobra intuicja!",
+  "prediction.incorrect": "Nie do końca — zobaczmy dlaczego.",
+
+  "controls.play": "Odtwórz",
+  "controls.pause": "Pauza",
+  "controls.reset": "Resetuj",
+  "controls.restart": "Od nowa",
+  "controls.speed": "Prędkość",
+  "controls.time": "Czas",
+  "controls.params": "Parametry",
+  "controls.resetParams": "Przywróć parametry",
+
+  "steps.prev": "Wstecz",
+  "steps.next": "Dalej",
+  "steps.counter": "Krok {current} z {total}",
+  "steps.keyboardHint": "Użyj ← i →, aby przechodzić między krokami",
+
+  "check.placeholder": "Twoja odpowiedź…",
+  "check.submit": "Sprawdź",
+  "check.checking": "Sprawdzam…",
+  "check.correct": "Dobrze!",
+  "check.incorrect": "Jeszcze nie. Spróbuj ponownie.",
+  "check.hint": "Pokaż podpowiedź",
+  "check.verifiedBy": "Sprawdzone przez SymPy",
+  "check.unit": "Jednostka: {unit}",
+  "check.error": "Nie udało się sprawdzić odpowiedzi: {message}",
+
+  "algo.code": "Kod",
+  "algo.variables": "Zmienne",
+  "algo.callStack": "Stos wywołań",
+  "algo.recursionTree": "Drzewo rekurencji",
+  "algo.stdout": "Wyjście",
+  "algo.step": "Krok {current} / {total}",
+  "algo.truncated": "Śledzenie przerwane po {count} krokach",
+  "algo.returned": "zwróciło {value}",
+  "algo.comparing": "porównanie",
+  "algo.swapping": "zamiana",
+
+  "sim.metrics": "Kontrola poprawności",
+  "sim.energy": "Energia",
+  "sim.drift": "dryf {value}",
+  "sim.halted": "Symulacja zatrzymana: {reason}",
+  "sim.sandboxNotice": "Ta wizualizacja uruchamia własny kod w piaskownicy.",
+  "sim.equations": "Użyte równania",
+
+  "dev.title": "Przykładowe lekcje",
+  "dev.open": "Otwórz",
+};

@@ -1,0 +1,427 @@
+{
+  "version": 1,
+  "terms": [
+    {
+      "id": "velocity",
+      "subject": "physics",
+      "en": "velocity",
+      "pl": "prędkość"
+    },
+    {
+      "id": "speed",
+      "subject": "physics",
+      "en": "speed",
+      "pl": "szybkość",
+      "note": "pl: 'szybkość' = magnitude; 'prędkość' often used for both"
+    },
+    {
+      "id": "acceleration",
+      "subject": "physics",
+      "en": "acceleration",
+      "pl": "przyspieszenie"
+    },
+    {
+      "id": "gravitational-acceleration",
+      "subject": "physics",
+      "en": "gravitational acceleration",
+      "pl": "przyspieszenie ziemskie"
+    },
+    {
+      "id": "displacement",
+      "subject": "physics",
+      "en": "displacement",
+      "pl": "przemieszczenie"
+    },
+    {
+      "id": "force",
+      "subject": "physics",
+      "en": "force",
+      "pl": "siła"
+    },
+    {
+      "id": "mass",
+      "subject": "physics",
+      "en": "mass",
+      "pl": "masa"
+    },
+    {
+      "id": "weight",
+      "subject": "physics",
+      "en": "weight",
+      "pl": "ciężar"
+    },
+    {
+      "id": "friction",
+      "subject": "physics",
+      "en": "friction",
+      "pl": "tarcie"
+    },
+    {
+      "id": "coefficient-of-friction",
+      "subject": "physics",
+      "en": "coefficient of friction",
+      "pl": "współczynnik tarcia"
+    },
+    {
+      "id": "normal-force",
+      "subject": "physics",
+      "en": "normal force",
+      "pl": "siła nacisku / reakcji podłoża"
+    },
+    {
+      "id": "inclined-plane",
+      "subject": "physics",
+      "en": "inclined plane",
+      "pl": "równia pochyła"
+    },
+    {
+      "id": "projectile-motion",
+      "subject": "physics",
+      "en": "projectile motion",
+      "pl": "rzut ukośny"
+    },
+    {
+      "id": "range",
+      "subject": "physics",
+      "en": "range (of a projectile)",
+      "pl": "zasięg rzutu"
+    },
+    {
+      "id": "trajectory",
+      "subject": "physics",
+      "en": "trajectory",
+      "pl": "tor ruchu"
+    },
+    {
+      "id": "momentum",
+      "subject": "physics",
+      "en": "momentum",
+      "pl": "pęd"
+    },
+    {
+      "id": "impulse",
+      "subject": "physics",
+      "en": "impulse",
+      "pl": "popęd siły"
+    },
+    {
+      "id": "kinetic-energy",
+      "subject": "physics",
+      "en": "kinetic energy",
+      "pl": "energia kinetyczna"
+    },
+    {
+      "id": "potential-energy",
+      "subject": "physics",
+      "en": "potential energy",
+      "pl": "energia potencjalna"
+    },
+    {
+      "id": "conservation-of-energy",
+      "subject": "physics",
+      "en": "conservation of energy",
+      "pl": "zasada zachowania energii"
+    },
+    {
+      "id": "elastic-collision",
+      "subject": "physics",
+      "en": "elastic collision",
+      "pl": "zderzenie sprężyste"
+    },
+    {
+      "id": "inelastic-collision",
+      "subject": "physics",
+      "en": "inelastic collision",
+      "pl": "zderzenie niesprężyste"
+    },
+    {
+      "id": "pendulum",
+      "subject": "physics",
+      "en": "pendulum",
+      "pl": "wahadło"
+    },
+    {
+      "id": "double-pendulum",
+      "subject": "physics",
+      "en": "double pendulum",
+      "pl": "wahadło podwójne"
+    },
+    {
+      "id": "period",
+      "subject": "physics",
+      "en": "period",
+      "pl": "okres"
+    },
+    {
+      "id": "frequency",
+      "subject": "physics",
+      "en": "frequency",
+      "pl": "częstotliwość"
+    },
+    {
+      "id": "amplitude",
+      "subject": "physics",
+      "en": "amplitude",
+      "pl": "amplituda"
+    },
+    {
+      "id": "damping",
+      "subject": "physics",
+      "en": "damping",
+      "pl": "tłumienie"
+    },
+    {
+      "id": "spring-constant",
+      "subject": "physics",
+      "en": "spring constant",
+      "pl": "współczynnik sprężystości"
+    },
+    {
+      "id": "harmonic-oscillator",
+      "subject": "physics",
+      "en": "harmonic oscillator",
+      "pl": "oscylator harmoniczny"
+    },
+    {
+      "id": "wave",
+      "subject": "physics",
+      "en": "wave",
+      "pl": "fala"
+    },
+    {
+      "id": "superposition",
+      "subject": "physics",
+      "en": "superposition",
+      "pl": "superpozycja (nakładanie się fal)"
+    },
+    {
+      "id": "capacitor",
+      "subject": "physics",
+      "en": "capacitor",
+      "pl": "kondensator"
+    },
+    {
+      "id": "resistor",
+      "subject": "physics",
+      "en": "resistor",
+      "pl": "opornik"
+    },
+    {
+      "id": "time-constant",
+      "subject": "physics",
+      "en": "time constant",
+      "pl": "stała czasowa"
+    },
+    {
+      "id": "voltage",
+      "subject": "physics",
+      "en": "voltage",
+      "pl": "napięcie"
+    },
+    {
+      "id": "current",
+      "subject": "physics",
+      "en": "electric current",
+      "pl": "natężenie prądu"
+    },
+    {
+      "id": "derivative",
+      "subject": "math",
+      "en": "derivative",
+      "pl": "pochodna"
+    },
+    {
+      "id": "integral",
+      "subject": "math",
+      "en": "integral",
+      "pl": "całka"
+    },
+    {
+      "id": "definite-integral",
+      "subject": "math",
+      "en": "definite integral",
+      "pl": "całka oznaczona"
+    },
+    {
+      "id": "limit",
+      "subject": "math",
+      "en": "limit",
+      "pl": "granica"
+    },
+    {
+      "id": "function",
+      "subject": "math",
+      "en": "function",
+      "pl": "funkcja"
+    },
+    {
+      "id": "tangent-line",
+      "subject": "math",
+      "en": "tangent line",
+      "pl": "styczna"
+    },
+    {
+      "id": "secant-line",
+      "subject": "math",
+      "en": "secant line",
+      "pl": "sieczna"
+    },
+    {
+      "id": "slope",
+      "subject": "math",
+      "en": "slope",
+      "pl": "współczynnik kierunkowy"
+    },
+    {
+      "id": "riemann-sum",
+      "subject": "math",
+      "en": "Riemann sum",
+      "pl": "suma Riemanna"
+    },
+    {
+      "id": "unit-circle",
+      "subject": "math",
+      "en": "unit circle",
+      "pl": "okrąg jednostkowy"
+    },
+    {
+      "id": "tangent-fn",
+      "subject": "math",
+      "en": "tangent (tan)",
+      "pl": "tangens (tg)",
+      "note": "pl writes tg x, ctg x"
+    },
+    {
+      "id": "cotangent-fn",
+      "subject": "math",
+      "en": "cotangent (cot)",
+      "pl": "cotangens (ctg)"
+    },
+    {
+      "id": "vector",
+      "subject": "math",
+      "en": "vector",
+      "pl": "wektor"
+    },
+    {
+      "id": "equation",
+      "subject": "math",
+      "en": "equation",
+      "pl": "równanie"
+    },
+    {
+      "id": "inequality",
+      "subject": "math",
+      "en": "inequality",
+      "pl": "nierówność"
+    },
+    {
+      "id": "differential-equation",
+      "subject": "math",
+      "en": "differential equation",
+      "pl": "równanie różniczkowe"
+    },
+    {
+      "id": "maximum",
+      "subject": "math",
+      "en": "maximum",
+      "pl": "maksimum"
+    },
+    {
+      "id": "domain",
+      "subject": "math",
+      "en": "domain",
+      "pl": "dziedzina"
+    },
+    {
+      "id": "algorithm",
+      "subject": "cs",
+      "en": "algorithm",
+      "pl": "algorytm"
+    },
+    {
+      "id": "recursion",
+      "subject": "cs",
+      "en": "recursion",
+      "pl": "rekurencja"
+    },
+    {
+      "id": "base-case",
+      "subject": "cs",
+      "en": "base case",
+      "pl": "przypadek bazowy"
+    },
+    {
+      "id": "call-stack",
+      "subject": "cs",
+      "en": "call stack",
+      "pl": "stos wywołań"
+    },
+    {
+      "id": "array",
+      "subject": "cs",
+      "en": "array",
+      "pl": "tablica"
+    },
+    {
+      "id": "pointer",
+      "subject": "cs",
+      "en": "pointer / index",
+      "pl": "wskaźnik / indeks"
+    },
+    {
+      "id": "pivot",
+      "subject": "cs",
+      "en": "pivot",
+      "pl": "element osiowy (pivot)"
+    },
+    {
+      "id": "sorting",
+      "subject": "cs",
+      "en": "sorting",
+      "pl": "sortowanie"
+    },
+    {
+      "id": "binary-search",
+      "subject": "cs",
+      "en": "binary search",
+      "pl": "wyszukiwanie binarne"
+    },
+    {
+      "id": "graph",
+      "subject": "cs",
+      "en": "graph",
+      "pl": "graf"
+    },
+    {
+      "id": "breadth-first-search",
+      "subject": "cs",
+      "en": "breadth-first search (BFS)",
+      "pl": "przeszukiwanie wszerz (BFS)"
+    },
+    {
+      "id": "memoization",
+      "subject": "cs",
+      "en": "memoization",
+      "pl": "spamiętywanie (memoizacja)"
+    },
+    {
+      "id": "time-complexity",
+      "subject": "cs",
+      "en": "time complexity",
+      "pl": "złożoność czasowa"
+    },
+    {
+      "id": "invariant",
+      "subject": "cs",
+      "en": "invariant",
+      "pl": "niezmiennik"
+    },
+    {
+      "id": "hash-map",
+      "subject": "cs",
+      "en": "hash map",
+      "pl": "tablica mieszająca (słownik)"
+    }
+  ]
+}

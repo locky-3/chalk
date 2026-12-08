@@ -1,0 +1,35 @@
+{
+  "name": "chalk-mcp",
+  "version": "0.1.0",
+  "description": "Chalk MCP server: turns coding agents into teachers with interactive, verified STEM lessons",
+  "license": "MIT",
+  "type": "module",
+  "repository": { "type": "git", "url": "git+https://github.com/locky-3/chalk.git", "directory": "packages/mcp-server" },
+  "keywords": ["mcp", "model-context-protocol", "education", "physics", "math", "algorithms", "sympy", "teacher"],
+  "bin": { "chalk-mcp": "./dist/index.js" },
+  "main": "./dist/server.js",
+  "types": "./dist/server.d.ts",
+  "exports": {
+    ".": { "types": "./dist/server.d.ts", "default": "./dist/server.js" }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node -e \"require('fs').chmodSync('dist/index.js', 0o755)\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@chalk/algo": "workspace:*",
+    "@chalk/i18n": "workspace:*",
+    "@chalk/schema": "workspace:*",
+    "@chalk/sims": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
