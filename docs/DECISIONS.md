@@ -75,3 +75,21 @@ live in `@chalk/sims` because only the viewer and `preview_visual` need them.
 A small fixed-step RK4 ode engine, a naive `analyzeTrace` and a raw-JSON viewer ship now, so the
 projectile template is tested end to end and every interface has a working reference. Owners replace
 the internals and keep the signatures.
+
+## 2026-12-08 [SIMS] Precomputed simulation state and numerical defaults
+
+ODE keeps RK4 as the default. RK45 uses the Dormand–Prince embedded error estimate and
+a quartic interpolant. Both methods locate bracketed events on their interpolants, and history
+scopes are computed once during integration. Set events update the state at the crossing, so
+seeking immediately before the crossing still shows the pre-event state.
+
+World uses Rapier's compatibility package and lazy WASM initialization. Each reset builds a
+fresh world, advances it on a fixed time grid, stores poses, and releases the WASM world.
+Kinematic bodies use their specified velocity. Connected bodies have their mutual contacts
+disabled. A spring or rope defaults to the starting anchor distance, and concave simple
+polygons are partitioned into colliders. CR-1 requests the workspace lockfile update.
+
+Math helpers are injected only into derived expressions. Their curve dependencies are
+ordered and cycles are rejected. The code runtime is hosted in a sandboxed iframe with a
+documented message protocol, and its source lint supplements the iframe sandbox and CSP.
+The code template uses Canvas2D and the SDK, so it can run with no library source.

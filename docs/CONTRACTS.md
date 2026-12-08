@@ -182,7 +182,18 @@ rejects anything outside the whitelist:
 | `ode.scene.*` | the above, plus metric names |
 | `world.forces[].fx/fy`, `world.scene.*` | `t`, params, derived, `<body>_x _y _vx _vy _angle _omega` |
 | `math.primitives[]` | params, derived, plus the primitive's variable (`x` for `function`, `t` for `parametric`, `x,y` for `implicit`/`vectorField`/`surface3d`) |
-| `math.derived` | params, plus the engine helpers `slope(f, x)`, `integral(f, a, b)` and `riemann(f, a, b, n, rule)`, where `f` is a function-primitive id (SIMS defines the exact signatures and documents them here) |
+| `math.derived` | params and the helpers below |
+
+- `slope(f, x)` estimates the derivative at `x` by a centered difference.
+- `integral(f, a, b)` computes the signed integral by adaptive Simpson quadrature.
+- `riemann(f, a, b, n, rule)` computes a signed sum with integer `n` from 1 to 10,000.
+  The rule is `left`, `right`, `midpoint` or `trapezoid`, written bare or quoted.
+
+In each helper, `f` is the bare or quoted id of a `function` primitive. Bounds and evaluation
+points are numeric expressions. Helpers evaluate the function formula, including beyond its drawing
+domain, and may refer indirectly to derived values the formula uses. Cycles are validation errors.
+World derived expressions use `t`, body state, params, and earlier derived values. World metrics use
+that scope with all derived values available.
 
 ## 5. Visual kinds
 
@@ -194,7 +205,10 @@ The skill prefers the most deterministic kind that fits: **ode > world > math > 
 State variables, derivatives, params, `derived`, `events` (`stop` or `set`, fired on a false→true
 transition and located by bisection), `integrator` (`rk4` or `rk45`, `dt`, `rtol`, `atol`), `tMax`,
 `metrics` (sanity metrics, `conserved: true` asserts drift ≤ tolerance), and `scene`.
-For an example, see `packages/sims/src/templates/projectile.ts`.
+RK4 defaults to a fixed step of 0.01 s. For RK45, `dt` is the initial step size and defaults to
+0.01 s, with `rtol = 1e-6` and `atol = 1e-9`. Both methods sample within accepted steps and locate
+events bracketed by their endpoints. When a set event fires, the frame at the crossing contains
+the new state. For an example, see `packages/sims/src/templates/projectile.ts`.
 
 ### `world` (Rapier, owner SIMS)
 
@@ -202,7 +216,10 @@ Bodies (`ball | box | polygon`, `dynamic | fixed | kinematic`, initial pose and 
 density, friction, restitution), joints (`revolute | prismatic | fixed | spring | rope`, `b: null`
 anchors to the world), continuous forces (Expr), gravity, `dt`, `tMax`, metrics, and an overlay
 `scene`. The viewer draws bodies automatically. Determinism: same input gives the same trajectory
-(fixed `dt`, no wall-clock).
+(fixed `dt`, no wall-clock). Await `worldRuntimeEngine.init()` before creating an instance.
+The step defaults to 1/240 s. The engine interpolates stored poses for arbitrary seek times.
+The default kinematic mode follows the supplied velocity. Each shown force is also returned as a
+scene vector whose origin is the application point.
 
 ### `math`
 
@@ -221,7 +238,9 @@ optional `animate` of one param, and primitives:
 
 `library: p5 | three | vanilla`, `source`, `equations[]` (≥ 1, LaTeX), `sanityMetrics[]` (≥ 1),
 params and controls, `strings` (for `chalk.t`), and `elementIds`. It runs in a sandboxed iframe
-(`sandbox="allow-scripts"`, CSP `default-src 'none'; script-src 'unsafe-inline' <bundled libs>`, no network).
+with `sandbox="allow-scripts"`. `buildSandboxHtml(visual, { locale, params?, libSource? })` returns the
+`srcdoc`, with the optional library inlined before the lesson script. The CSP is
+`default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:`.
 
 SDK (implemented by SIMS in `@chalk/sims`; VIEWER hosts the iframe):
 
@@ -237,8 +256,19 @@ chalk.t(key): string                            // localized from visual.strings
 chalk.format(n: number, digits?: number): string  // formatNumber(locale)
 ```
 
-Transport: `postMessage` with `{ source: "chalk", type, ... }` envelopes. SIMS defines the
-message names and lists them here when the SDK lands.
+Transport uses `postMessage` with `{ source: "chalk", type, ... }` envelopes. The names are
+exported in `CODE_SANDBOX_PROTOCOL`.
+
+| Direction | `type` | Additional fields |
+|---|---|---|
+| Host → iframe | `params` | `params: Record<string, number>` (partial update) |
+| Host → iframe | `highlight` | `ids: string[]` |
+| Host → iframe | `step` | `index: number`, `visualState?: VisualState` |
+| Iframe → host | `report` | `metric: string`, `value: number` |
+| Iframe → host | `ready` | none |
+
+The iframe accepts messages from its parent window. The host should verify that the sending
+window is the frame it created.
 
 ### Scene primitives (`ode`, `world`)
 
@@ -276,14 +306,18 @@ createEngineRegistry(): EngineRegistry
 ```
 
 - `@chalk/sims` exports `simsStaticEngines`, `registerSimsEngines(registry)` and `createSimsRegistry()`.
-  The ode engine exists today. SIMS adds world, math and code.
+  Registers ode, world, math and code validators.
 - `@chalk/algo` exports `algorithmStaticEngine`.
 - `chalk-mcp` exports `createDefaultRegistry()`, which combines them. A kind with no engine produces a `no_engine` warning.
 
 ### Runtime engine (`@chalk/sims/src/types.ts`, consumed by the viewer and `preview_visual`)
 
 ```ts
-interface RuntimeEngine<K> { kind: K; create(visual, { params? }): SimulationInstance }
+interface RuntimeEngine<K> {
+  kind: K;
+  init?(): Promise<void>;        // await before create when present
+  create(visual, { params? }): SimulationInstance;
+}
 interface SimulationInstance {
   kind; duration; params;
   setParams(partial): void;       // recompute; cheap enough for slider drags
@@ -293,7 +327,7 @@ interface SimulationInstance {
 }
 interface Frame { t; values: Record<string, number>; primitives: EvaluatedPrimitive[]; halted; haltReason? }
 interface EvaluatedPrimitive {
-  source: ScenePrimitive; visible: boolean;
+  source: ScenePrimitive | MathPrimitive; visible: boolean;
   values: Record<string, number>;       // every Expr field evaluated
   points?: [number, number][];          // polygon vertices / trail history
   series?: { id; points: [t, v][] }[];  // plotVsTime
@@ -301,8 +335,29 @@ interface EvaluatedPrimitive {
 getRuntimeEngine(kind) / simsRuntimeEngines
 ```
 
-The `math` and `world` runtimes may extend `Frame`. If they do, SIMS documents the extension here
-(e.g. `MathFrame` with sampled curves) and VIEWER consumes it through the registry.
+The runtime registry contains ode, world and math. Code visuals execute in the viewer's iframe
+using the SDK above.
+
+`WorldFrame.bodies` is an array of `{ id, shape, x, y, angle, vx, vy, omega }`. Shape fields
+contain resolved numbers. Every pose component also appears in `values` as `<body>_<component>`.
+
+`MathFrame.primitives` carry the original math primitive as `source` and optional sampled geometry.
+
+- `polylines: [number, number][][]` stores separate connected runs for functions, parametric curves
+  and implicit contours. Parametric curves with `z` also provide `spatialPolylines` as triples.
+- `arrows: { x, y, dx, dy, magnitude }[]` stores vector fields. `dx, dy` are normalized to a
+  display length and `magnitude` holds the original vector norm.
+- `rects: { x, y, width, height }[]` stores Riemann rectangles with signed heights. Trapezoidal
+  sums provide average-height rectangles and exact trapezoids in `polygons`.
+- `polygon: [number, number][]` holds the first area-under-curve fill, with every fill in `polygons`.
+- `values` holds evaluated numeric fields for points, segments, vectors and labels. Tangents
+  provide `x0, y0, slope, x1, y1, x2, y2`. Secants provide `slope, x1, y1, x2, y2`.
+- `surface: { xs: number[]; ys: number[]; zs: number[][] }` holds a surface grid, with
+  `zs[yIndex][xIndex]` giving the height.
+
+Math `sample(t)` clamps time for finite animations and wraps time modulo duration for looping
+animations. Numeric sampling bounds use params. A curve's `visibleWhen` uses each local
+coordinate at the midpoint of its sampling range.
 
 ## 7. Algorithms: tracer and visualizers
 
