@@ -7,7 +7,7 @@ Template:
 
 ```md
 ## CR-<n> [ROLE] Short title
-- Status: done (LEAD: viewer now uses @chalk/sims runtime engines and buildSandboxHtml/CODE_SANDBOX_PROTOCOL; added an `error` message type) | accepted | rejected | done (<commit>)
+- Status: open | accepted | rejected | done (<commit>)
 - Package/file: e.g. packages/schema/src/scene.ts
 - Request: what to change (exact field names, types)
 - Why: the use case that needs it
@@ -39,7 +39,7 @@ Template:
   `lib/ui.tsx`; once a key lands in `@chalk/i18n`, it wins automatically.
 
 ## CR-2 [VIEWER] Runtime frame shapes for math and world engines, and the code sandbox protocol
-- Status: open
+- Status: done (LEAD: viewer now uses @chalk/sims runtime engines and buildSandboxHtml/CODE_SANDBOX_PROTOCOL; added an `error` message type)
 - Package/file: packages/sims/src/runtime.ts (+ `buildSandboxHtml` if it moves to sims)
 - Request: (a) publish typed frames for `math` (primitives: points, polylines, polygons, vectors, segments, surfaces with
   `surface3d`, plus `draggable` points that write `drag.xParam/yParam`) and `world` (`bodies: {id,type,x,y,angle,...}`);
