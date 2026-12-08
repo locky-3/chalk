@@ -75,3 +75,34 @@ live in `@chalk/sims` because only the viewer and `preview_visual` need them.
 A small fixed-step RK4 ode engine, a naive `analyzeTrace` and a raw-JSON viewer ship now, so the
 projectile template is tested end to end and every interface has a working reference. Owners replace
 the internals and keep the signatures.
+
+## 2026-12-08 [VIEWER] Engine resolution with local adapters
+`getRuntimeEngine(kind)` from `@chalk/sims` first; if `undefined`, `src/adapters/engines.ts` supplies a local engine
+(ode uses the sims engine, math = mathjs-free expression evaluator over `compileExpr`, world = tiny particle world).
+Swapping to the real engine needs no viewer change. An engine's optional `init()` (Rapier WASM) is awaited before `create`.
+
+## 2026-12-08 [VIEWER] Prediction lock is `inert` + overlay, not unmounting
+The visual stays mounted (so the engine warms up) but is `inert`, `aria-hidden`, blurred and covered by `prediction.locked`.
+Steps, misconceptions, check and summary are not rendered until a guess is committed. `?preview=1` skips the lock.
+
+## 2026-12-08 [VIEWER] Check is never graded locally
+`check` goes over WS to the server (SymPy). Offline, timeout or closed connection show `check.error`; there is no local fallback.
+
+## 2026-12-08 [VIEWER] Markdown pipeline
+Math is localized, cut out into placeholders, then marked, DOMPurify, and finally KaTeX output is reinserted. This keeps
+markdown from mangling `_`/`*` in LaTeX and keeps KaTeX markup out of the sanitizer. Results are cached by (text, locale).
+
+## 2026-12-08 [VIEWER] Locale precedence
+`?locale=` > `localStorage["chalk.locale"]` > the first lesson's locale. Hot-swapped lessons keep the choice.
+
+## 2026-12-08 [VIEWER] Event reporting
+Events go over the WS when open, else `POST /api/events`; examples/previews never post. param_change and trace_step are debounced
+at 400 ms, metric throttled to 1/s per name, section_view reported once per section. Previews use a null reporter.
+
+## 2026-12-08 [VIEWER] Code sandbox
+`<iframe sandbox="allow-scripts">` with `srcdoc`, CSP `default-src 'none'; script-src 'unsafe-inline'`. p5/three are loaded
+lazily as raw source text and inlined (no network access inside the frame). `</script` in user source is escaped.
+
+## 2026-12-08 [VIEWER] Dev-only fixtures
+`packages/viewer/test-fixtures/*.json` (algorithm, math, world, code lessons) are exposed as `?example=fixture-<name>` in dev
+only (via `import.meta.env.DEV`), so they do not ship in the production bundle. Production gets `/examples` only with `?dev=1`.
