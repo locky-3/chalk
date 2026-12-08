@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it, beforeAll } from "vitest";
+import { describe, expect, it, beforeAll, afterAll } from "vitest";
+import WebSocket from "ws";
+import { request } from "node:http";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { projectileTemplate } from "@chalk/sims";
@@ -9,7 +11,7 @@ import { validateLesson } from "./validate.js";
 import { listExamples } from "./paths.js";
 
 async function connect() {
-  const server = createChalkServer();
+  const server = createChalkServer({ port: 0, openBrowser: false });
   const client = new Client({ name: "test", version: "0.0.0" });
   const [a, b] = InMemoryTransport.createLinkedPair();
   await Promise.all([server.mcp.connect(a), client.connect(b)]);
@@ -23,8 +25,12 @@ function parse(result: unknown): any {
 
 describe("MCP server", () => {
   let client: Client;
+  let server: Awaited<ReturnType<typeof connect>>["server"];
   beforeAll(async () => {
-    ({ client } = await connect());
+    ({ client, server } = await connect());
+  });
+  afterAll(async () => {
+    await server.close();
   });
 
   it("exposes every tool", async () => {
@@ -47,17 +53,70 @@ describe("MCP server", () => {
     expect(r.ok).toBe(true);
   });
 
-  it("shows a lesson and reports empty activity", async () => {
+  it("verifies math with SymPy (decimal comma, tg)", async () => {
+    const n = parse(await client.callTool({ name: "verify_math", arguments: { kind: "numeric", expr: "40,77", expected: "20^2/9.81", tolerance: 0.01, locale: "pl" } }));
+    expect(n).toMatchObject({ ok: true, equal: true });
+    const e = parse(await client.callTool({ name: "verify_math", arguments: { kind: "equivalent", expr: "tg x", expected: "sin(x)/cos(x)", locale: "pl" } }));
+    expect(e.equal).toBe(true);
+    const bad = await client.callTool({ name: "verify_math", arguments: { kind: "simplify", expr: "__import__('os')" } });
+    expect(bad.isError).toBe(true);
+  }, 60_000);
+
+  it("shows a lesson, pushes it over WS, grades answers and records activity", async () => {
     const r = parse(await client.callTool({ name: "show_lesson", arguments: { lesson: projectileTemplate.lesson } }));
     expect(r.lessonId).toBe("projectile-range-45");
-    const a = parse(await client.callTool({ name: "get_student_activity", arguments: { lessonId: r.lessonId } }));
-    expect(a.opened).toBe(false);
-  });
+    expect(r.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/\?lesson=projectile-range-45$/);
+    const port = new URL(r.url).port;
 
-  it("stubs return isError", async () => {
-    const r = await client.callTool({ name: "verify_math", arguments: { kind: "numeric", expr: "1+1", expected: "2" } });
-    expect(r.isError).toBe(true);
-  });
+    const api = await fetch(`http://127.0.0.1:${port}/api/lessons/current`);
+    expect((await api.json()).id).toBe("projectile-range-45");
+    const evilStatus = await new Promise<number>((resolve) =>
+      request({ host: "127.0.0.1", port, path: "/api/lessons/current", headers: { host: "evil.example" } }, (res) => {
+        res.resume();
+        resolve(res.statusCode ?? 0);
+      }).end(),
+    );
+    expect(evilStatus).toBe(403);
+
+    const ws = new WebSocket(`ws://127.0.0.1:${port}/ws`);
+    const inbox: any[] = [];
+    const waitFor = (pred: (m: any) => boolean) =>
+      new Promise<any>((resolve, reject) => {
+        const t = setTimeout(() => reject(new Error("timeout")), 30_000);
+        const check = () => {
+          const m = inbox.find(pred);
+          if (m) {
+            clearTimeout(t);
+            resolve(m);
+          } else setTimeout(check, 20);
+        };
+        check();
+      });
+    ws.on("message", (d) => inbox.push(JSON.parse(String(d))));
+    await new Promise((res) => ws.on("open", res));
+    expect((await waitFor((m) => m.type === "lesson")).lesson.id).toBe("projectile-range-45");
+
+    const base = { lessonId: "projectile-range-45", at: Date.now() };
+    ws.send(JSON.stringify({ type: "event", event: { ...base, type: "lesson_opened", locale: "pl" } }));
+    ws.send(JSON.stringify({ type: "event", event: { ...base, type: "prediction", option: 3 } }));
+    ws.send(JSON.stringify({ type: "event", event: { ...base, type: "param_change", param: "angle", value: 60 } }));
+    ws.send(JSON.stringify({ type: "event", event: { ...base, type: "check_answer", answer: "fake", correct: true } }));
+    ws.send(JSON.stringify({ type: "check", requestId: "a", lessonId: "projectile-range-45", answer: "40,77", locale: "pl" }));
+    ws.send(JSON.stringify({ type: "check", requestId: "b", lessonId: "projectile-range-45", answer: "35", locale: "pl" }));
+    expect((await waitFor((m) => m.requestId === "a")).correct).toBe(true);
+    expect((await waitFor((m) => m.requestId === "b")).correct).toBe(false);
+    ws.close();
+
+    const a = parse(await client.callTool({ name: "get_student_activity", arguments: { lessonId: r.lessonId } }));
+    expect(a.opened).toBe(true);
+    expect(a.locale).toBe("pl");
+    expect(a.prediction).toEqual({ option: 3, correct: false });
+    expect(a.paramChanges.angle).toEqual({ count: 1, last: 60 });
+    expect(a.answers.map((x: any) => [x.answer, x.correct])).toEqual([
+      ["40,77", true],
+      ["35", false],
+    ]);
+  }, 60_000);
 
   it("serves schema, glossary and examples resources", async () => {
     const schema = await client.readResource({ uri: "chalk://schema" });

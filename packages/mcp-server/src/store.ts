@@ -9,6 +9,12 @@ export class LessonStore {
     this.lessons.set(lesson.id, lesson);
     this.currentId = lesson.id;
   }
+  /** Store under a private key without making it current (headless previews). Returns the key. */
+  putPreview(lesson: Lesson): string {
+    const key = `preview-${lesson.id}`;
+    this.lessons.set(key, lesson);
+    return key;
+  }
   get(id: string): Lesson | undefined {
     return this.lessons.get(id);
   }
@@ -16,7 +22,7 @@ export class LessonStore {
     return this.currentId ? this.lessons.get(this.currentId) : undefined;
   }
   ids(): string[] {
-    return [...this.lessons.keys()];
+    return [...this.lessons.keys()].filter((k) => !k.startsWith("preview-"));
   }
 }
 

@@ -7,6 +7,7 @@ import {
   TraceCodeInput,
   VISUAL_KINDS,
   VerifyMathInput,
+  VerifyMathResult,
   createEngineRegistry,
   lessonJsonSchema,
   type EngineRegistry,
@@ -14,7 +15,15 @@ import {
   type VisualKind,
 } from "@chalk/schema";
 import { registerSimsEngines, templates } from "@chalk/sims";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { Trace } from "@chalk/schema";
+import { openBrowser } from "./browser.js";
+import { gradeAnswer } from "./check.js";
+import { ViewerServer } from "./http.js";
 import { listExamples, readExample } from "./paths.js";
+import { previewLesson } from "./preview.js";
+import { SympyWorker, findPythonDir, runPythonScript } from "./python.js";
 import { EventStore, LessonStore } from "./store.js";
 import { validateLesson } from "./validate.js";
 
@@ -25,6 +34,10 @@ export interface ChalkServerOptions {
   registry?: EngineRegistry;
   lessons?: LessonStore;
   events?: EventStore;
+  /** Viewer HTTP port (default $CHALK_PORT or 4747; 0 = random). */
+  port?: number;
+  /** Open the browser on the first show_lesson (default true unless CHALK_NO_OPEN=1). */
+  openBrowser?: boolean;
 }
 
 export interface ChalkServer {
@@ -32,7 +45,13 @@ export interface ChalkServer {
   registry: EngineRegistry;
   lessons: LessonStore;
   events: EventStore;
+  viewer: ViewerServer;
+  sympy: SympyWorker;
+  verifyMath(input: VerifyMathInput): Promise<VerifyMathResult>;
+  close(): Promise<void>;
 }
+
+const TRACE_TIMEOUT_MS = 5_000;
 
 /** Registry with every engine known to the server (sims + algo). */
 export function createDefaultRegistry(): EngineRegistry {
@@ -45,10 +64,6 @@ function json(value: unknown, isError = false): CallToolResult {
   return { content: [{ type: "text", text: JSON.stringify(value, null, 2) }], ...(isError ? { isError: true } : {}) };
 }
 
-function notImplemented(tool: string): CallToolResult {
-  return json({ ok: false, error: `${tool} is not implemented yet (Phase 0 stub). It lands in Phase 2.` }, true);
-}
-
 const LESSON_ARG = z
   .record(z.string(), z.unknown())
   .describe("A Chalk Lesson object. Read the `chalk://schema` resource for its JSON Schema and `list_templates` for examples.");
@@ -57,6 +72,20 @@ export function createChalkServer(options: ChalkServerOptions = {}): ChalkServer
   const registry = options.registry ?? createDefaultRegistry();
   const lessons = options.lessons ?? new LessonStore();
   const events = options.events ?? new EventStore();
+  const sympy = new SympyWorker();
+  const verifyMath = async (input: VerifyMathInput): Promise<VerifyMathResult> => {
+    const raw = await sympy.request(input as unknown as Record<string, unknown>);
+    const parsed = VerifyMathResult.safeParse(raw);
+    return parsed.success ? parsed.data : { ok: false, error: `unexpected sympy output: ${JSON.stringify(raw).slice(0, 300)}` };
+  };
+  const viewer = new ViewerServer({
+    lessons,
+    events,
+    version: SERVER_VERSION,
+    grade: (lesson, answer, locale) => gradeAnswer(lesson, answer, locale, verifyMath),
+    ...(options.port !== undefined ? { port: options.port } : {}),
+  });
+  let browserOpened = false;
   const mcp = new McpServer(
     { name: SERVER_NAME, version: SERVER_VERSION },
     {
@@ -126,7 +155,29 @@ export function createChalkServer(options: ChalkServerOptions = {}): ChalkServer
       },
       annotations: { readOnlyHint: true },
     },
-    async () => notImplemented("preview_visual"),
+    async ({ lesson, time, step }) => {
+      const result = validateLesson(lesson, registry);
+      if (!result.ok || !result.lesson) return json({ ok: false, stage: "validation", issues: result.issues }, true);
+      if (step !== undefined && step >= result.lesson.steps.length)
+        return json({ ok: false, error: `step ${step} out of range (lesson has ${result.lesson.steps.length})` }, true);
+      const key = lessons.putPreview(result.lesson);
+      const opts: { step?: number; time?: number } = {};
+      if (step !== undefined) opts.step = step;
+      if (time !== undefined) opts.time = time;
+      const p = await previewLesson(viewer, key, opts);
+      const report = {
+        ok: p.ok,
+        ready: p.ready,
+        consoleErrors: p.consoleErrors,
+        pageErrors: p.pageErrors,
+        metrics: p.metrics,
+        warnings: result.issues,
+        ...(p.error ? { error: p.error } : {}),
+      };
+      const content: CallToolResult["content"] = [{ type: "text", text: JSON.stringify(report, null, 2) }];
+      if (p.screenshot) content.push({ type: "image", data: p.screenshot, mimeType: "image/png" });
+      return { content, ...(p.error ? { isError: true } : {}) };
+    },
   );
 
   mcp.registerTool(
@@ -142,12 +193,25 @@ export function createChalkServer(options: ChalkServerOptions = {}): ChalkServer
       const result = validateLesson(lesson, registry);
       if (!result.ok || !result.lesson) return json({ ok: false, issues: result.issues }, true);
       lessons.put(result.lesson);
+      try {
+        await viewer.start();
+      } catch (e) {
+        return json({ ok: false, lessonId: result.lesson.id, error: `viewer server failed: ${(e as Error).message}` }, true);
+      }
+      viewer.broadcastLesson(result.lesson);
+      const url = viewer.url(result.lesson.id);
+      let opened = false;
+      if (!browserOpened && viewer.connectedClients() === 0 && options.openBrowser !== false) {
+        opened = openBrowser(url);
+        browserOpened = opened;
+      }
       return json({
         ok: true,
         lessonId: result.lesson.id,
-        url: null,
+        url,
+        openedBrowser: opened,
+        liveViewers: viewer.connectedClients(),
         warnings: result.issues,
-        note: "Phase 0: lesson stored in memory; the viewer server, WebSocket push and browser opening land in Phase 2.",
       });
     },
   );
@@ -162,7 +226,22 @@ export function createChalkServer(options: ChalkServerOptions = {}): ChalkServer
       inputSchema: TraceCodeInput.shape,
       annotations: { readOnlyHint: true },
     },
-    async () => notImplemented("trace_code"),
+    async (input) => {
+      const dir = findPythonDir();
+      const script = dir ? join(dir, "tracer.py") : undefined;
+      if (!script || !existsSync(script)) return json({ ok: false, error: "tracer.py not found in Chalk's python helpers" }, true);
+      const run = await runPythonScript(script, JSON.stringify(input), TRACE_TIMEOUT_MS, true);
+      if (run.timedOut) return json({ ok: false, error: `tracer timed out after ${TRACE_TIMEOUT_MS} ms` }, true);
+      let raw: unknown;
+      try {
+        raw = JSON.parse(run.stdout);
+      } catch {
+        return json({ ok: false, error: "tracer produced invalid output", stderr: run.stderr.slice(0, 2000) }, true);
+      }
+      const trace = Trace.safeParse(raw);
+      if (!trace.success) return json({ ok: false, error: "tracer output does not match the Trace schema", issues: trace.error.issues.slice(0, 10) }, true);
+      return json(trace.data);
+    },
   );
 
   mcp.registerTool(
@@ -175,7 +254,10 @@ export function createChalkServer(options: ChalkServerOptions = {}): ChalkServer
       inputSchema: VerifyMathInput.shape,
       annotations: { readOnlyHint: true },
     },
-    async () => notImplemented("verify_math"),
+    async (input) => {
+      const r = await verifyMath(input);
+      return json(r, !r.ok);
+    },
   );
 
   mcp.registerTool(
@@ -222,5 +304,18 @@ export function createChalkServer(options: ChalkServerOptions = {}): ChalkServer
     },
   );
 
-  return { mcp, registry, lessons, events };
+  return {
+    mcp,
+    registry,
+    lessons,
+    events,
+    viewer,
+    sympy,
+    verifyMath,
+    async close() {
+      sympy.dispose();
+      await viewer.close();
+      await mcp.close();
+    },
+  };
 }
