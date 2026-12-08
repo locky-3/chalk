@@ -1,4 +1,4 @@
-import type { OdeVisual, Params, StaticEngine, ValidationIssue } from "@chalk/schema";
+import type { OdeVisual, Params, ScenePrimitive, StaticEngine, ValidationIssue } from "@chalk/schema";
 import { CONSTANTS, compileExpr, type CompiledExpr } from "../expr.js";
 import { CompiledScene, sceneElementIds, validateScene } from "../scene-eval.js";
 import type { CreateOptions, Frame, RuntimeEngine, SimulationInstance } from "../types.js";
@@ -104,7 +104,7 @@ interface HistoryPoint {
   next?: { step: Step; h: number };
 }
 
-class OdeSimulation implements SimulationInstance {
+class OdeSimulation implements SimulationInstance<Frame<ScenePrimitive>> {
   readonly kind = "ode" as const;
   private p: Params;
   private readonly c: Compiled;
@@ -229,7 +229,7 @@ class OdeSimulation implements SimulationInstance {
     this.haltReason = haltReason;
   }
 
-  sample(tReq: number): Frame {
+  sample(tReq: number): Frame<ScenePrimitive> {
     const t = Math.max(0, Math.min(tReq, this.duration));
     const history = this.history;
     let lo = 0;

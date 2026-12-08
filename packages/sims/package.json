@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@chalk/schema": "workspace:*",
+    "@dimforge/rapier2d-compat": "0.21.0",
     "mathjs": "^15.0.0"
   },
   "devDependencies": {
