@@ -207,11 +207,7 @@
           "y": "y",
           "r": "0.5",
           "fill": true,
-          "color": "primary",
-          "label": {
-            "en": "ball",
-            "pl": "piłka"
-          }
+          "color": "primary"
         },
         {
           "id": "velocity",
@@ -251,8 +247,8 @@
           "scale": 0.25,
           "color": "warning",
           "label": {
-            "en": "v_y",
-            "pl": "v_y"
+            "en": "vᵧ",
+            "pl": "vᵧ"
           }
         },
         {

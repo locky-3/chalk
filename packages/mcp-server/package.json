@@ -43,7 +43,7 @@
     "start": "node bundle/cli.js",
     "bundle": "node scripts/bundle.mjs",
     "prepack": "node scripts/bundle.mjs",
-    "test:e2e": "node scripts/e2e-inspector.mjs"
+    "test:e2e": "node scripts/e2e-inspector.mjs && node scripts/e2e-preview.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.0",

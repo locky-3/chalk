@@ -55,8 +55,10 @@ jobs:
       - name: Install Chromium for preview tests
         run: pnpm --filter chalk-mcp exec playwright-core install --with-deps chromium-headless-shell
 
-      - name: End-to-end via MCP Inspector
+      - name: End-to-end (MCP Inspector + preview_visual in Chromium)
         run: pnpm test:e2e
+        env:
+          CHALK_E2E_PREVIEW: required
 
       - name: npm pack (dry run)
         run: pnpm pack:dry

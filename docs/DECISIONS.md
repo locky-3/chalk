@@ -201,3 +201,9 @@ iframe with sims `buildSandboxHtml`. The sandbox protocol gains an `error` messa
 `unhandledrejection` forwarded to the parent) so console errors surface in the viewer and in `preview_visual`.
 `analyzeTrace` already comes from `@chalk/algo`. Viewer-only i18n keys moved into `@chalk/i18n` (CR-1 [VIEWER]); a test
 enforces matching `{placeholders}` across en/pl.
+
+## 2026-12-08 [LEAD] Browser e2e for preview_visual
+`scripts/e2e-preview.mjs` drives `preview_visual` over stdio MCP against the bundled CLI for every example in EN and PL and
+requires `ready`, a screenshot and zero console/page errors. Locally it skips when Chromium is missing; CI sets
+`CHALK_E2E_PREVIEW=required`. It caught a viewer bug: the first-frame `ready` callback was cancelled when step 0 changed
+params right after the first frame, so math previews never became ready. Headless previews hide the live-connection badge.

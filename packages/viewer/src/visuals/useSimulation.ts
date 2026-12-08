@@ -112,17 +112,27 @@ export function useSimulation(visual: SimVisual, command: VisualCommand | null, 
   }, [sim, version, visual.kind]);
 
   /* ---- first frame -> ready for previews */
+  // Not cancelled when the frame changes (e.g. step 0 applying visualState params right after the first
+  // frame): otherwise `ready` would never flip. Only a visual swap or unmount cancels it.
   const reported = useRef(false);
+  const readyRaf = useRef(0);
   useEffect(() => {
     if (frame && !reported.current) {
       reported.current = true;
-      const id = requestAnimationFrame(() => requestAnimationFrame(onFirstFrame));
-      return () => cancelAnimationFrame(id);
+      readyRaf.current = requestAnimationFrame(() => {
+        readyRaf.current = requestAnimationFrame(() => {
+          readyRaf.current = 0;
+          onFirstFrame();
+        });
+      });
     }
-    return undefined;
   }, [frame, onFirstFrame]);
   useEffect(() => {
     reported.current = false;
+    return () => {
+      if (readyRaf.current) cancelAnimationFrame(readyRaf.current);
+      readyRaf.current = 0;
+    };
   }, [visual]);
 
   /* ---- clock */

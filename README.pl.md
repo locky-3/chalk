@@ -157,7 +157,7 @@ pnpm test           # vitest we wszystkich pakietach
 pnpm typecheck
 pnpm test:py        # pytest dla python/ (przez uv)
 pnpm dev:viewer     # serwer deweloperski widoku; strona dev pokazuje wszystkie przykłady po EN i PL
-pnpm bundle && pnpm test:e2e   # zbudowanie chalk-mcp i test end-to-end przez MCP Inspector
+pnpm bundle && pnpm test:e2e   # zbudowanie chalk-mcp; testy e2e przez MCP Inspector i preview_visual w Chromium
 ```
 
 - **Gdzie co jest:** tabela właścicieli w [`docs/CONTRACTS.md`](docs/CONTRACTS.md). Schemat

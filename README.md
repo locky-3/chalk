@@ -156,7 +156,7 @@ pnpm test           # vitest in every package
 pnpm typecheck
 pnpm test:py        # pytest for python/ (via uv)
 pnpm dev:viewer     # viewer dev server; the dev page lists every example in EN and PL
-pnpm bundle && pnpm test:e2e   # bundle chalk-mcp and run the MCP Inspector end-to-end test
+pnpm bundle && pnpm test:e2e   # bundle chalk-mcp; MCP Inspector + headless preview_visual e2e
 ```
 
 - **Where things live:** see the ownership table in [`docs/CONTRACTS.md`](docs/CONTRACTS.md). The schema
