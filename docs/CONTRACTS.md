@@ -327,11 +327,16 @@ StepView = { index, line, event, structures: Structure[], stack, callTree: CallT
              changed: string[], highlights: string[], stdout (cumulative), annotation? }
 Structure = array (pointers, compared, swapped, changed) | matrix | hashmap | tree | graph | linkedList | scalar
 algorithmStaticEngine: StaticEngine<"algorithm">
+algorithmExamples: Record<string, AlgorithmVisual>
 ```
 
-React components for these structures live in the viewer (VIEWER), or in `@chalk/algo` as
-framework-free render helpers if ALGO prefers. Whoever starts the work records the choice in
-`DECISIONS.md`.
+Structure hints can override detection, name array pointers, hide a variable or add a localized
+label. Local changes are measured against the previous snapshot of the same frame. Render
+components and layout live in the viewer.
+
+Example keys are `bubble-sort`, `quicksort`, `binary-search`, `bfs`, `fibonacci` and
+`two-pointers`. Regenerate the committed example visuals with
+`node packages/algo/scripts/build-examples.mjs` from the repo root.
 
 ## 8. Viewer
 

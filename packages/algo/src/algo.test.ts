@@ -15,7 +15,7 @@ const trace: Trace = {
   ],
 };
 
-describe("analyzeTrace (placeholder contract)", () => {
+describe("analyzeTrace", () => {
   it("produces one view per step with arrays and pointers", () => {
     const views = analyzeTrace(trace);
     expect(views).toHaveLength(3);

@@ -75,3 +75,28 @@ live in `@chalk/sims` because only the viewer and `preview_visual` need them.
 A small fixed-step RK4 ode engine, a naive `analyzeTrace` and a raw-JSON viewer ship now, so the
 projectile template is tested end to end and every interface has a working reference. Owners replace
 the internals and keep the signatures.
+
+## 2026-12-08 [ALGO] Python limits and trace values
+
+The CLI keeps the version-1 schema. It serializes deques as arrays, limits nested
+values by depth, size and a per-event traversal budget, and uses `$trunc` for cycles.
+Top-level container aliases share a runtime ID in `ids`. Trace capture avoids
+calling user-defined repr methods. The deadline combines trace checks with a
+POSIX timer where available. The restricted builtins and source checks limit the
+Python surface for lesson snippets. The server still owns the outer process
+timeout and any OS-level isolation needed for untrusted workloads.
+
+## 2026-12-08 [ALGO] Structure inference and examples
+
+The analyzer compares values within each frame so a recursive child cannot
+overwrite its caller's previous local snapshot. Index inference uses simple
+source expressions and Python negative indices. Explicit hints override inference.
+Rectangular list data defaults to a matrix unless the variable name suggests a
+graph or a hint specifies one. Directed edges are inferred from asymmetric
+adjacency. Hinted nested trees use `[label, ...children]` for both lists and tuples.
+The viewer owns layout and rendering.
+
+The example generator resolves bilingual annotations to actual line events. It
+keeps the trace verbatim, so process-local object IDs can differ between runs.
+The Fibonacci example shares an explicit memo dictionary to show both cache
+state and the reduction in traced function calls.
