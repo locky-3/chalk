@@ -1,0 +1,64 @@
+{
+  "kind": "algorithm",
+  "language": "python",
+  "code": "def pair_sum(a, target):\n    left, right = 0, len(a) - 1\n    while left < right:\n        total = a[left] + a[right]\n        if total == target:\n            return left, right\n        if total < target:\n            left += 1\n        else:\n            right -= 1\n    return None\n\nprint(pair_sum([1, 2, 4, 7, 11, 15], 13))\n",
+  "trace": {
+    "version": 1,
+    "language": "python",
+    "code": "def pair_sum(a, target):\n    left, right = 0, len(a) - 1\n    while left < right:\n        total = a[left] + a[right]\n        if total == target:\n            return left, right\n        if total < target:\n            left += 1\n        else:\n            right -= 1\n    return None\n\nprint(pair_sum([1, 2, 4, 7, 11, 15], 13))\n",
+    "steps": [
+      {"i":0,"event":"call","line":1,"frameId":0,"func":"<module>","stack":[{"frameId":0,"parentFrameId":null,"func":"<module>","line":1,"args":{}}],"locals":{}},
+      {"i":1,"event":"line","line":1,"frameId":0,"func":"<module>","stack":[{"frameId":0,"parentFrameId":null,"func":"<module>","line":1}],"locals":{}},
+      {"i":2,"event":"line","line":13,"frameId":0,"func":"<module>","stack":[{"frameId":0,"parentFrameId":null,"func":"<module>","line":13}],"locals":{"pair_sum":{"$repr":"<function pair_sum>"}}},
+      {"i":3,"event":"call","line":1,"frameId":1,"func":"pair_sum","stack":[{"frameId":0,"parentFrameId":null,"func":"<module>","line":13},{"frameId":1,"parentFrameId":0,"func":"pair_sum","line":1,"args":{"a":[1,2,4,7,11,15],"target":13}}],"locals":{"a":[1,2,4,7,11,15],"target":13},"ids":{"a":93375616}},
+      {"i":4,"event":"line","line":2,"frameId":1,"func":"pair_sum","stack":[{"frameId":0,"parentFrameId":null,"func":"<module>","line":13},{"frameId":1,"parentFrameId":0,"func":"pair_sum","line":2}],"locals":{"a":[1,2,4,7,11,15],"target":13},"ids":{"a":93375616}},
+      {"i":5,"event":"line","line":3,"frameId":1,"func":"pair_sum","stack":[{"frameId":0,"parentFrameId":null,"func":"<module>","line":13},{"frameId":1,"parentFrameId":0,"func":"pair_sum","line":3}],"locals":{"a":[1,2,4,7,11,15],"target":13,"left":0,"right":5},"ids":{"a":93375616}},
+      {"i":6,"event":"line","line":4,"frameId":1,"func":"pair_sum","stack":[{"frameId":0,"parentFrameId":null,"func":"<module>","line":13},{"frameId":1,"parentFrameId":0,"func":"pair_sum","line":4}],"locals":{"a":[1,2,4,7,11,15],"target":13,"left":0,"right":5},"ids":{"a":93375616}},
+      {"i":7,"event":"line","line":5,"frameId":1,"func":"pair_sum","stack":[{"frameId":0,"parentFrameId":null,"func":"<module>","line":13},{"frameId":1,"parentFrameId":0,"func":"pair_sum","line":5}],"locals":{"a":[1,2,4,7,11,15],"target":13,"left":0,"right":5,"total":16},"ids":{"a":93375616}},
+      {"i":8,"event":"line","line":7,"frameId":1,"func":"pair_sum","stack":[{"frameId":0,"parentFrameId":null,"func":"<module>","line":13},{"frameId":1,"parentFrameId":0,"func":"pair_sum","line":7}],"locals":{"a":[1,2,4,7,11,15],"target":13,"left":0,"right":5,"total":16},"ids":{"a":93375616}},
+      {"i":9,"event":"line","line":10,"frameId":1,"func":"pair_sum","stack":[{"frameId":0,"parentFrameId":null,"func":"<module>","line":13},{"frameId":1,"parentFrameId":0,"func":"pair_sum","line":10}],"locals":{"a":[1,2,4,7,11,15],"target":13,"left":0,"right":5,"total":16},"ids":{"a":93375616}},
+      {"i":10,"event":"line","line":3,"frameId":1,"func":"pair_sum","stack":[{"frameId":0,"parentFrameId":null,"func":"<module>","line":13},{"frameId":1,"parentFrameId":0,"func":"pair_sum","line":3}],"locals":{"a":[1,2,4,7,11,15],"target":13,"left":0,"right":4,"total":16},"ids":{"a":93375616}},
+      {"i":11,"event":"line","line":4,"frameId":1,"func":"pair_sum","stack":[{"frameId":0,"parentFrameId":null,"func":"<module>","line":13},{"frameId":1,"parentFrameId":0,"func":"pair_sum","line":4}],"locals":{"a":[1,2,4,7,11,15],"target":13,"left":0,"right":4,"total":16},"ids":{"a":93375616}},
+      {"i":12,"event":"line","line":5,"frameId":1,"func":"pair_sum","stack":[{"frameId":0,"parentFrameId":null,"func":"<module>","line":13},{"frameId":1,"parentFrameId":0,"func":"pair_sum","line":5}],"locals":{"a":[1,2,4,7,11,15],"target":13,"left":0,"right":4,"total":12},"ids":{"a":93375616}},
+      {"i":13,"event":"line","line":7,"frameId":1,"func":"pair_sum","stack":[{"frameId":0,"parentFrameId":null,"func":"<module>","line":13},{"frameId":1,"parentFrameId":0,"func":"pair_sum","line":7}],"locals":{"a":[1,2,4,7,11,15],"target":13,"left":0,"right":4,"total":12},"ids":{"a":93375616}},
+      {"i":14,"event":"line","line":8,"frameId":1,"func":"pair_sum","stack":[{"frameId":0,"parentFrameId":null,"func":"<module>","line":13},{"frameId":1,"parentFrameId":0,"func":"pair_sum","line":8}],"locals":{"a":[1,2,4,7,11,15],"target":13,"left":0,"right":4,"total":12},"ids":{"a":93375616}},
+      {"i":15,"event":"line","line":3,"frameId":1,"func":"pair_sum","stack":[{"frameId":0,"parentFrameId":null,"func":"<module>","line":13},{"frameId":1,"parentFrameId":0,"func":"pair_sum","line":3}],"locals":{"a":[1,2,4,7,11,15],"target":13,"left":1,"right":4,"total":12},"ids":{"a":93375616}},
+      {"i":16,"event":"line","line":4,"frameId":1,"func":"pair_sum","stack":[{"frameId":0,"parentFrameId":null,"func":"<module>","line":13},{"frameId":1,"parentFrameId":0,"func":"pair_sum","line":4}],"locals":{"a":[1,2,4,7,11,15],"target":13,"left":1,"right":4,"total":12},"ids":{"a":93375616}},
+      {"i":17,"event":"line","line":5,"frameId":1,"func":"pair_sum","stack":[{"frameId":0,"parentFrameId":null,"func":"<module>","line":13},{"frameId":1,"parentFrameId":0,"func":"pair_sum","line":5}],"locals":{"a":[1,2,4,7,11,15],"target":13,"left":1,"right":4,"total":13},"ids":{"a":93375616}},
+      {"i":18,"event":"line","line":6,"frameId":1,"func":"pair_sum","stack":[{"frameId":0,"parentFrameId":null,"func":"<module>","line":13},{"frameId":1,"parentFrameId":0,"func":"pair_sum","line":6}],"locals":{"a":[1,2,4,7,11,15],"target":13,"left":1,"right":4,"total":13},"ids":{"a":93375616}},
+      {"i":19,"event":"return","line":6,"frameId":1,"func":"pair_sum","stack":[{"frameId":0,"parentFrameId":null,"func":"<module>","line":13},{"frameId":1,"parentFrameId":0,"func":"pair_sum","line":6}],"locals":{"a":[1,2,4,7,11,15],"target":13,"left":1,"right":4,"total":13},"ids":{"a":93375616},"returnValue":{"$tuple":[1,4]}},
+      {"i":20,"event":"return","line":13,"frameId":0,"func":"<module>","stack":[{"frameId":0,"parentFrameId":null,"func":"<module>","line":13}],"locals":{"pair_sum":{"$repr":"<function pair_sum>"}},"stdout":"(1, 4)\n","returnValue":null}
+    ],
+    "truncated": false,
+    "stdout": "(1, 4)\n"
+  },
+  "annotations": {
+    "5": {
+      "en": "The pointers must refer to distinct elements, since each position can be used only once.",
+      "pl": "Wskaźniki muszą wskazywać różne elementy, ponieważ każdej pozycji wolno użyć tylko raz."
+    },
+    "9": {
+      "en": "The current left element gives the smallest possible sum with the current right element. If that sum is too large, the right element cannot work.",
+      "pl": "Bieżący lewy element daje najmniejszą możliwą sumę z bieżącym prawym. Jeśli ta suma jest za duża, prawy element można odrzucić."
+    },
+    "14": {
+      "en": "The current right element gives the largest possible sum with the current left element. If that sum is too small, the left element cannot work.",
+      "pl": "Bieżący prawy element daje największą możliwą sumę z bieżącym lewym. Jeśli ta suma jest za mała, lewy element można odrzucić."
+    },
+    "18": {
+      "en": "The two indices certify the target sum. Each failed comparison discarded one position, keeping the scan linear.",
+      "pl": "Znaleziona para indeksów potwierdza szukaną sumę. Każde nieudane porównanie usuwało jedną pozycję, więc przeszukiwanie ma złożoność liniową."
+    }
+  },
+  "structures": [
+    {
+      "variable": "a",
+      "as": "array",
+      "pointers": [
+        "left",
+        "right"
+      ]
+    }
+  ],
+  "playback": "lines"
+}

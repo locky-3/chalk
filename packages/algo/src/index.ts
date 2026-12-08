@@ -2,6 +2,7 @@ import type { AlgorithmVisual, StaticEngine, ValidationIssue } from "@chalk/sche
 
 export * from "./types.js";
 export { analyzeTrace } from "./analyze.js";
+export { algorithmExamples } from "./examples.js";
 
 const HIGHLIGHT_RE = /^(line:\d+|var:[A-Za-z_][A-Za-z0-9_]*(\[\d+\])*|frame:\d+|stdout)$/;
 
