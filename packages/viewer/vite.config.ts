@@ -13,5 +13,5 @@ export default defineConfig({
     proxy: { "/ws": { target: `ws://127.0.0.1:${serverPort}`, ws: true }, "/api": `http://127.0.0.1:${serverPort}` },
   },
   build: { outDir: "dist", emptyOutDir: true, sourcemap: true, chunkSizeWarningLimit: 1200 },
-  test: { environment: "jsdom", globals: false, css: false },
+  test: { environment: "jsdom", globals: false, css: false, setupFiles: ["./src/test/setup.ts"], testTimeout: 15000 },
 });

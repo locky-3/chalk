@@ -207,3 +207,8 @@ enforces matching `{placeholders}` across en/pl.
 requires `ready`, a screenshot and zero console/page errors. Locally it skips when Chromium is missing; CI sets
 `CHALK_E2E_PREVIEW=required`. It caught a viewer bug: the first-frame `ready` callback was cancelled when step 0 changed
 params right after the first frame, so math previews never became ready. Headless previews hide the live-connection badge.
+
+## 2026-12-08 [LEAD] jsdom pinned to 26 for Node 20 CI
+jsdom 31 pulls undici 8, which needs Node ≥ 22.19, so viewer tests crashed on the Node 20 CI leg. `chalk-mcp` supports
+Node ≥ 20, so the viewer pins jsdom ^26.1.0 (root `pnpm.overrides`). Testing Library's async timeout is 5 s because lazy
+panels load slower on CI runners.
