@@ -1,0 +1,125 @@
+{
+  "id": "math-riemann",
+  "schemaVersion": 1,
+  "locale": "en",
+  "title": {
+    "en": "The integral as area",
+    "pl": "Całka jako pole"
+  },
+  "subject": "math",
+  "level": "extended",
+  "hook": {
+    "en": "How do you measure the area under a curve with only rectangles?",
+    "pl": "Jak zmierzyć pole pod krzywą samymi prostokątami?"
+  },
+  "visual": {
+    "kind": "math",
+    "dimension": "2d",
+    "viewport": {
+      "xMin": -0.5,
+      "xMax": 4.5,
+      "yMin": -1,
+      "yMax": 9
+    },
+    "equalAspect": false,
+    "params": {
+      "n": 6
+    },
+    "controls": [
+      {
+        "param": "n",
+        "label": {
+          "en": "Rectangles $n$",
+          "pl": "Prostokąty $n$"
+        },
+        "min": 1,
+        "max": 40,
+        "step": 1
+      }
+    ],
+    "primitives": [
+      {
+        "id": "f",
+        "type": "function",
+        "expr": "x^2/2 + 1",
+        "label": {
+          "en": "$f(x)=x^2/2+1$",
+          "pl": "$f(x)=x^2/2+1$"
+        },
+        "color": "primary"
+      },
+      {
+        "id": "area",
+        "type": "areaUnder",
+        "of": "f",
+        "from": "0",
+        "to": "4",
+        "color": "muted"
+      },
+      {
+        "id": "rs",
+        "type": "riemann",
+        "of": "f",
+        "from": "0",
+        "to": "4",
+        "n": "n",
+        "rule": "midpoint",
+        "color": "info",
+        "label": {
+          "en": "midpoint rule",
+          "pl": "reguła środkowa"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "text": {
+        "en": "Few rectangles: a rough guess.",
+        "pl": "Mało prostokątów: zgrubne oszacowanie."
+      },
+      "highlight": [
+        "rs"
+      ],
+      "visualState": {
+        "params": {
+          "n": 3
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Many rectangles: nearly exact.",
+        "pl": "Dużo prostokątów: prawie dokładnie."
+      },
+      "highlight": [
+        "rs",
+        "area"
+      ],
+      "visualState": {
+        "params": {
+          "n": 40
+        }
+      }
+    }
+  ],
+  "misconceptions": [
+    {
+      "en": "More rectangles never makes the error worse.",
+      "pl": "Więcej prostokątów nie pogarsza błędu."
+    }
+  ],
+  "check": {
+    "question": {
+      "en": "Area under $x^2/2+1$ from 0 to 4?",
+      "pl": "Pole pod $x^2/2+1$ od 0 do 4?"
+    },
+    "answerType": "number",
+    "expected": "64/6+4",
+    "tolerance": 0.01
+  },
+  "summary": {
+    "en": "$\\int_a^b f\\,dx = \\lim_{n\\to\\infty}\\sum f(x_i)\\,\\Delta x$",
+    "pl": "$\\int_a^b f\\,dx = \\lim_{n\\to\\infty}\\sum f(x_i)\\,\\Delta x$"
+  }
+}

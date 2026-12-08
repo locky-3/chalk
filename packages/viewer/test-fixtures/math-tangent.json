@@ -1,0 +1,191 @@
+{
+  "id": "math-tangent",
+  "schemaVersion": 1,
+  "locale": "pl",
+  "title": {
+    "en": "Derivative as a tangent",
+    "pl": "Pochodna jako styczna"
+  },
+  "subject": "math",
+  "level": "extended",
+  "hook": {
+    "en": "Zoom in far enough on a curve and it looks like a straight line.",
+    "pl": "Przybliżaj krzywą, aż będzie wyglądać jak prosta."
+  },
+  "prediction": {
+    "question": {
+      "en": "As h → 0 the secant line becomes…",
+      "pl": "Gdy h → 0, sieczna staje się…"
+    },
+    "options": [
+      {
+        "en": "the tangent",
+        "pl": "styczną"
+      },
+      {
+        "en": "horizontal",
+        "pl": "poziomą"
+      }
+    ],
+    "correctOption": 0
+  },
+  "visual": {
+    "kind": "math",
+    "dimension": "2d",
+    "viewport": {
+      "xMin": -1,
+      "xMax": 5,
+      "yMin": -2,
+      "yMax": 6
+    },
+    "equalAspect": true,
+    "axes": {
+      "x": {
+        "label": {
+          "en": "x",
+          "pl": "x"
+        }
+      },
+      "y": {
+        "label": {
+          "en": "f(x)",
+          "pl": "f(x)"
+        }
+      }
+    },
+    "params": {
+      "a": 1.5,
+      "h": 1.2
+    },
+    "controls": [
+      {
+        "param": "a",
+        "label": {
+          "en": "Point $a$",
+          "pl": "Punkt $a$"
+        },
+        "min": 0,
+        "max": 4,
+        "step": 0.05
+      },
+      {
+        "param": "h",
+        "label": {
+          "en": "Distance $h$",
+          "pl": "Odległość $h$"
+        },
+        "min": 0.05,
+        "max": 2,
+        "step": 0.05
+      }
+    ],
+    "primitives": [
+      {
+        "id": "f",
+        "type": "function",
+        "expr": "x^2/2 - x + 1",
+        "label": {
+          "en": "$f(x)=x^2/2-x+1$",
+          "pl": "$f(x)=x^2/2-x+1$"
+        },
+        "color": "primary"
+      },
+      {
+        "id": "sec",
+        "type": "secant",
+        "of": "f",
+        "a": "a",
+        "b": "a+h",
+        "color": "secondary",
+        "label": {
+          "en": "secant",
+          "pl": "sieczna"
+        }
+      },
+      {
+        "id": "tan",
+        "type": "tangent",
+        "of": "f",
+        "at": "a",
+        "color": "accent",
+        "label": {
+          "en": "tangent $\\tan$",
+          "pl": "styczna $\\tan$"
+        }
+      },
+      {
+        "id": "p",
+        "type": "point",
+        "x": "a",
+        "y": "a^2/2 - a + 1",
+        "drag": {
+          "xParam": "a"
+        },
+        "color": "danger"
+      },
+      {
+        "id": "lbl",
+        "type": "label",
+        "x": "a",
+        "y": "-1.2",
+        "value": "a",
+        "unit": "",
+        "digits": 2,
+        "text": {
+          "en": "a = {value}",
+          "pl": "a = {value}"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "text": {
+        "en": "The tangent touches the curve at one point.",
+        "pl": "Styczna dotyka krzywej w jednym punkcie."
+      },
+      "highlight": [
+        "tan",
+        "p"
+      ],
+      "visualState": {
+        "params": {
+          "h": 0.05
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "A secant through two points.",
+        "pl": "Sieczna przez dwa punkty."
+      },
+      "highlight": [
+        "sec"
+      ],
+      "visualState": {
+        "params": {
+          "h": 1.5
+        }
+      }
+    }
+  ],
+  "misconceptions": [
+    {
+      "en": "A tangent can cross the curve elsewhere.",
+      "pl": "Styczna może przecinać krzywą w innym miejscu."
+    }
+  ],
+  "check": {
+    "question": {
+      "en": "Slope of the tangent of $x^2/2-x+1$ at $x=3$?",
+      "pl": "Nachylenie stycznej do $x^2/2-x+1$ w $x=3$?"
+    },
+    "answerType": "number",
+    "expected": "2",
+    "unit": ""
+  },
+  "summary": {
+    "en": "The derivative is the slope of the tangent: $f'(a)=\\lim_{h\\to0}\\frac{f(a+h)-f(a)}{h}$.",
+    "pl": "Pochodna to nachylenie stycznej: $f'(a)=\\lim_{h\\to0}\\frac{f(a+h)-f(a)}{h}$."
+  }
+}
