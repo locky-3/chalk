@@ -1,0 +1,205 @@
+/* Design tokens. Light is the default; `data-theme="dark"` is set by the app (after resolving "system"). */
+:root {
+  color-scheme: light;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif", Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --bg: #f5f4ef;
+  --bg-wash: radial-gradient(1200px 500px at 10% -10%, #ffffff 0%, rgba(255, 255, 255, 0) 60%);
+  --surface: #ffffff;
+  --surface-2: #faf9f5;
+  --surface-sunken: #eeece5;
+  --border: #e5e2d9;
+  --border-strong: #cfcabd;
+  --text: #1b2131;
+  --text-soft: #4b5468;
+  --text-faint: #7a8396;
+  --accent: #3d57d6;
+  --accent-hover: #2f45b8;
+  --accent-soft: #e8ebfc;
+  --accent-ring: rgba(61, 87, 214, 0.35);
+  --on-accent: #ffffff;
+  --good: #1f8a4c;
+  --good-soft: #e3f4ea;
+  --bad: #c43d3d;
+  --bad-soft: #fbe9e7;
+  --warn: #a96500;
+  --warn-soft: #fdf1dc;
+  --shadow-sm: 0 1px 2px rgba(27, 33, 49, 0.06), 0 1px 1px rgba(27, 33, 49, 0.04);
+  --shadow-md: 0 8px 24px -8px rgba(27, 33, 49, 0.18), 0 2px 6px rgba(27, 33, 49, 0.06);
+  --radius: 14px;
+  --radius-sm: 9px;
+  --header-h: 60px;
+
+  /* Scene theme tokens (the `Color` tokens of the schema). */
+  --c-primary: #3b5bdb;
+  --c-secondary: #7048e8;
+  --c-accent: #e8590c;
+  --c-muted: #868e96;
+  --c-danger: #e03131;
+  --c-success: #2f9e44;
+  --c-warning: #e08c00;
+  --c-info: #1098ad;
+  --scene-bg: #fbfaf6;
+  --scene-grid: rgba(27, 33, 49, 0.08);
+  --scene-axis: rgba(27, 33, 49, 0.45);
+  --scene-ink: #1b2131;
+  --scene-glow: rgba(224, 140, 0, 0.55);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f141a;
+  --bg-wash: radial-gradient(1200px 500px at 10% -10%, #17202b 0%, rgba(23, 32, 43, 0) 60%);
+  --surface: #171e27;
+  --surface-2: #1b242f;
+  --surface-sunken: #121820;
+  --border: #29343f;
+  --border-strong: #3a4856;
+  --text: #e9edf2;
+  --text-soft: #b1bbc8;
+  --text-faint: #8794a5;
+  --accent: #8aa0ff;
+  --accent-hover: #a5b6ff;
+  --accent-soft: #232e4d;
+  --accent-ring: rgba(138, 160, 255, 0.45);
+  --on-accent: #0c1224;
+  --good: #5fd08a;
+  --good-soft: #15291f;
+  --bad: #ff8585;
+  --bad-soft: #321b1d;
+  --warn: #f2b24a;
+  --warn-soft: #302512;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 12px 28px -10px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.3);
+
+  --c-primary: #7f9bff;
+  --c-secondary: #b79cff;
+  --c-accent: #ff9a47;
+  --c-muted: #9aa5b3;
+  --c-danger: #ff7a7a;
+  --c-success: #62d482;
+  --c-warning: #ffcb3d;
+  --c-info: #46d0e3;
+  --scene-bg: #121a22;
+  --scene-grid: rgba(233, 237, 242, 0.09);
+  --scene-axis: rgba(233, 237, 242, 0.5);
+  --scene-ink: #e9edf2;
+  --scene-glow: rgba(255, 203, 61, 0.6);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 16px);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  background-image: var(--bg-wash);
+  background-repeat: no-repeat;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+p { margin: 0 0 0.85em; }
+p:last-child { margin-bottom: 0; }
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
+:focus-visible {
+  outline: 3px solid var(--accent-ring);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+a { color: var(--accent); text-underline-offset: 3px; }
+
+code, pre, kbd { font-family: var(--font-mono); font-size: 0.92em; }
+kbd {
+  display: inline-block;
+  padding: 0 0.4em;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--surface);
+  font-size: 0.8em;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: absolute; left: 12px; top: -48px; z-index: 100;
+  background: var(--accent); color: var(--on-accent);
+  padding: 8px 14px; border-radius: 8px; text-decoration: none;
+}
+.skip-link:focus { top: 10px; }
+
+/* Markdown + KaTeX */
+.md { overflow-wrap: anywhere; }
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md ul, .md ol { padding-left: 1.3em; margin: 0 0 0.85em; }
+.md li + li { margin-top: 0.25em; }
+.md code { background: var(--surface-sunken); padding: 0.1em 0.35em; border-radius: 5px; }
+.md pre { background: var(--surface-sunken); padding: 12px 14px; border-radius: 10px; overflow-x: auto; }
+.md pre code { background: none; padding: 0; }
+.md blockquote { margin: 0 0 0.85em; padding: 0.1em 1em; border-left: 3px solid var(--border-strong); color: var(--text-soft); }
+.md table { border-collapse: collapse; margin-bottom: 0.85em; }
+.md th, .md td { border: 1px solid var(--border); padding: 4px 10px; }
+.md .katex { font-size: 1.06em; }
+.md .katex-display { margin: 0.8em 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.latex .katex-display { margin: 0; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  margin-left: 8px; padding: 1px 8px; border-radius: 999px;
+  font-size: 0.72rem; font-weight: 600; line-height: 1.6; vertical-align: middle;
+  background: var(--surface-sunken); color: var(--text-soft); border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.pill-warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html[data-preview] *, html[data-preview] *::before, html[data-preview] *::after {
+  animation: none !important;
+  transition: none !important;
+}

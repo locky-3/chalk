@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// The MCP server serves dist/ and proxies nothing; in dev, point /ws at a running server.
+// The MCP server serves dist/ from its own root; in dev, /ws and /api proxy to a running server.
 const serverPort = process.env.CHALK_PORT ?? "4747";
 
 export default defineConfig({
@@ -12,6 +12,6 @@ export default defineConfig({
     fs: { allow: ["../.."] },
     proxy: { "/ws": { target: `ws://127.0.0.1:${serverPort}`, ws: true }, "/api": `http://127.0.0.1:${serverPort}` },
   },
-  build: { outDir: "dist", emptyOutDir: true, sourcemap: true },
-  test: { environment: "node" },
+  build: { outDir: "dist", emptyOutDir: true, sourcemap: true, chunkSizeWarningLimit: 900 },
+  test: { environment: "jsdom", globals: false, css: false },
 });
