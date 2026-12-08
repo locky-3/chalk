@@ -11,7 +11,7 @@ export interface Pointer {
   index: number;
 }
 
-export type Structure =
+export type Structure = (
   | {
       kind: "array";
       variable: string;
@@ -35,7 +35,8 @@ export type Structure =
       directed: boolean;
     }
   | { kind: "linkedList"; variable: string; nodes: Array<{ id: string; value: TraceValue }> }
-  | { kind: "scalar"; variable: string; value: TraceValue; changed: boolean };
+  | { kind: "scalar"; variable: string; value: TraceValue; changed: boolean }
+) & { label?: LocalizedText };
 
 export interface TreeNode {
   id: string;
@@ -63,7 +64,7 @@ export interface StepView {
   stack: TraceFrame[];
   /** Call tree containing every frame started up to and including this step. */
   callTree: CallTreeNode[];
-  /** Variables whose value changed since the previous step. */
+  /** Variables whose value changed since this frame was last observed. */
   changed: string[];
   /** Highlight ids active in this step (`line:<n>`, `var:<name>`, `var:<name>[i]`, `frame:<id>`). */
   highlights: string[];
