@@ -6,13 +6,18 @@
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@9.15.9",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "test:py": "cd python && uv run --with sympy --with pytest pytest -q",
-    "dev:viewer": "pnpm --filter @chalk/viewer dev"
+    "dev:viewer": "pnpm --filter @chalk/viewer dev",
+    "bundle": "pnpm --filter chalk-mcp bundle",
+    "test:e2e": "pnpm --filter chalk-mcp test:e2e",
+    "pack:dry": "cd packages/mcp-server && npm pack --dry-run"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

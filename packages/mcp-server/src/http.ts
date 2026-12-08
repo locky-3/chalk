@@ -1,21 +1,17 @@
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { dirname, extname, join, normalize, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { extname, join, normalize, sep } from "node:path";
 import { WebSocketServer, type WebSocket } from "ws";
 import { ClientMessage, StudentEvent, type Lesson, type ServerMessage } from "@chalk/schema";
 import type { CheckOutcome } from "./check.js";
+import { findAssetDir } from "./paths.js";
 import type { EventStore, LessonStore } from "./store.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
 
 /** Viewer build: <pkg>/viewer when published, packages/viewer/dist in the monorepo. */
 export function findViewerDir(): string | undefined {
-  for (const c of [process.env.CHALK_VIEWER_DIR, resolve(here, "../viewer"), resolve(here, "../../viewer/dist")]) {
-    if (c && existsSync(join(c, "index.html"))) return c;
-  }
-  return undefined;
+  return findAssetDir({ env: "CHALK_VIEWER_DIR", monorepo: "../../viewer/dist", packaged: "viewer", marker: "index.html" });
 }
 
 const MIME: Record<string, string> = {

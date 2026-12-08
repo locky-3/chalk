@@ -1,16 +1,10 @@
 import { spawn, spawnSync, type ChildProcessWithoutNullStreams } from "node:child_process";
-import { existsSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { join } from "node:path";
+import { findAssetDir } from "./paths.js";
 
 /** Python helpers live in <pkg>/python when published, <repo>/python in the monorepo. */
 export function findPythonDir(): string | undefined {
-  for (const c of [process.env.CHALK_PYTHON_DIR, resolve(here, "../python"), resolve(here, "../../../python")]) {
-    if (c && existsSync(join(c, "sympy_check.py"))) return c;
-  }
-  return undefined;
+  return findAssetDir({ env: "CHALK_PYTHON_DIR", monorepo: "../../../python", packaged: "python", marker: "sympy_check.py" });
 }
 
 export interface PythonCommand {
