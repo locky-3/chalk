@@ -107,3 +107,14 @@ def test_serve_mode_echoes_ids():
     lines = [json.loads(line) for line in proc.stdout.strip().splitlines()]
     assert lines[0] == {**lines[0], "id": 7, "equal": True}
     assert lines[1]["ok"] is False
+
+
+def test_unknown_name_call_is_implicit_multiplication():
+    # Students write a(b+c) meaning a*(b+c); unknown names are symbols, not functions.
+    r = handle({"kind": "simplify", "expr": "f(x) + f(x)"})
+    assert r["ok"] and r["result"] == "2*f*x"
+
+
+def test_special_functions():
+    r = handle({"kind": "numeric", "expr": "2/pi*elliptic_k(sin(80*pi/360)^2)"})
+    assert r["ok"] and abs(r["value"] - 1.1375) < 1e-3

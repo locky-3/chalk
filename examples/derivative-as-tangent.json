@@ -1,0 +1,317 @@
+{
+  "id": "derivative-as-tangent",
+  "schemaVersion": 1,
+  "locale": "en",
+  "title": {
+    "en": "The derivative is the slope of the tangent",
+    "pl": "Pochodna to nachylenie stycznej"
+  },
+  "subject": "math",
+  "level": "extended",
+  "hook": {
+    "en": "Your car's speedometer shows one number, *right now*. But speed is distance divided by time, and *right now* lasts zero seconds. How can you divide by zero and still get a sensible answer?",
+    "pl": "Prędkościomierz pokazuje jedną liczbę, *w tej chwili*. Ale prędkość to droga podzielona przez czas, a *chwila* trwa zero sekund. Jak można dzielić przez zero i dostać sensowny wynik?"
+  },
+  "prediction": {
+    "question": {
+      "en": "Point Q slides along the curve towards P. What happens to the line through P and Q?",
+      "pl": "Punkt Q przesuwa się po krzywej w stronę P. Co dzieje się z prostą przechodzącą przez P i Q?"
+    },
+    "options": [
+      {
+        "en": "It disappears when Q reaches P",
+        "pl": "Znika, gdy Q dojdzie do P"
+      },
+      {
+        "en": "It settles into one line that just grazes the curve at P",
+        "pl": "Ustala się na jednej prostej, która „muska” krzywą w P"
+      },
+      {
+        "en": "It turns vertical",
+        "pl": "Staje się pionowa"
+      }
+    ],
+    "correctOption": 1
+  },
+  "visual": {
+    "kind": "math",
+    "dimension": "2d",
+    "viewport": {
+      "xMin": -4,
+      "xMax": 4,
+      "yMin": -4,
+      "yMax": 4
+    },
+    "equalAspect": true,
+    "axes": {
+      "x": {
+        "label": {
+          "en": "x",
+          "pl": "x"
+        }
+      },
+      "y": {
+        "label": {
+          "en": "y",
+          "pl": "y"
+        }
+      }
+    },
+    "params": {
+      "a": 1,
+      "h": 1.5
+    },
+    "controls": [
+      {
+        "param": "a",
+        "label": {
+          "en": "Point P: a",
+          "pl": "Punkt P: a"
+        },
+        "min": -3,
+        "max": 3,
+        "step": 0.1
+      },
+      {
+        "param": "h",
+        "label": {
+          "en": "Gap h",
+          "pl": "Odstęp h"
+        },
+        "min": 0.05,
+        "max": 2.5,
+        "step": 0.05
+      }
+    ],
+    "derived": {
+      "fa": "a^3/6 - a",
+      "fah": "(a+h)^3/6 - (a+h)",
+      "secantSlope": "(fah - fa)/h",
+      "tangentSlope": "a^2/2 - 1"
+    },
+    "primitives": [
+      {
+        "id": "f",
+        "type": "function",
+        "expr": "x^3/6 - x",
+        "color": "primary",
+        "label": {
+          "en": "f(x)",
+          "pl": "f(x)"
+        }
+      },
+      {
+        "id": "run",
+        "type": "segment",
+        "x1": "a",
+        "y1": "fa",
+        "x2": "a+h",
+        "y2": "fa",
+        "dashed": true,
+        "color": "muted",
+        "label": {
+          "en": "Δx = h",
+          "pl": "Δx = h"
+        }
+      },
+      {
+        "id": "rise",
+        "type": "segment",
+        "x1": "a+h",
+        "y1": "fa",
+        "x2": "a+h",
+        "y2": "fah",
+        "dashed": true,
+        "color": "muted",
+        "label": {
+          "en": "Δy",
+          "pl": "Δy"
+        }
+      },
+      {
+        "id": "secant",
+        "type": "secant",
+        "of": "f",
+        "a": "a",
+        "b": "a+h",
+        "color": "secondary",
+        "label": {
+          "en": "secant",
+          "pl": "sieczna"
+        }
+      },
+      {
+        "id": "tangent",
+        "type": "tangent",
+        "of": "f",
+        "at": "a",
+        "length": 4,
+        "color": "accent",
+        "label": {
+          "en": "tangent",
+          "pl": "styczna"
+        }
+      },
+      {
+        "id": "P",
+        "type": "point",
+        "x": "a",
+        "y": "fa",
+        "color": "primary",
+        "label": {
+          "en": "P",
+          "pl": "P"
+        },
+        "drag": {
+          "xParam": "a"
+        }
+      },
+      {
+        "id": "Q",
+        "type": "point",
+        "x": "a+h",
+        "y": "fah",
+        "color": "secondary",
+        "label": {
+          "en": "Q",
+          "pl": "Q"
+        }
+      },
+      {
+        "id": "secantLabel",
+        "type": "label",
+        "x": "-3.8",
+        "y": "3.5",
+        "text": {
+          "en": "secant slope = {value}",
+          "pl": "nachylenie siecznej = {value}"
+        },
+        "value": "secantSlope",
+        "digits": 3,
+        "color": "secondary"
+      },
+      {
+        "id": "tangentLabel",
+        "type": "label",
+        "x": "-3.8",
+        "y": "2.9",
+        "text": {
+          "en": "tangent slope f′(a) = {value}",
+          "pl": "nachylenie stycznej f′(a) = {value}"
+        },
+        "value": "tangentSlope",
+        "digits": 3,
+        "color": "accent"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "text": {
+        "en": "The slope of a straight line is rise over run: how much it climbs per step to the right.",
+        "pl": "Nachylenie prostej to „przyrost w górę przez przyrost w bok”: o ile rośnie na każdy krok w prawo."
+      },
+      "latex": "m = \\frac{\\Delta y}{\\Delta x}",
+      "highlight": [
+        "rise",
+        "run"
+      ],
+      "visualState": {
+        "params": {
+          "h": 1.5
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "A curve has no single slope, but the line through two of its points (a secant) does. That is an *average* rate of change.",
+        "pl": "Krzywa nie ma jednego nachylenia, ale prosta przez dwa jej punkty (sieczna) już tak. To *średnie* tempo zmian."
+      },
+      "latex": "m_{\\text{sec}} = \\frac{f(a+h) - f(a)}{h}",
+      "highlight": [
+        "secant",
+        "Q",
+        "secantLabel"
+      ]
+    },
+    {
+      "text": {
+        "en": "Now shrink $h$. We never set $h = 0$ (that would be $0/0$); we watch where the slopes are heading. They settle on one number.",
+        "pl": "Teraz zmniejszaj $h$. Nigdy nie wstawiamy $h = 0$ (to byłoby $0/0$); patrzymy, do czego dążą nachylenia. Ustalają się na jednej liczbie."
+      },
+      "latex": "f'(a) = \\lim_{h\\to 0}\\frac{f(a+h) - f(a)}{h}",
+      "highlight": [
+        "secant",
+        "tangent",
+        "secantLabel",
+        "tangentLabel"
+      ],
+      "visualState": {
+        "params": {
+          "h": 0.05
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "For this curve the limit can be computed exactly, for every $a$ at once: that formula *is* the derivative.",
+        "pl": "Dla tej krzywej granicę można policzyć dokładnie, od razu dla każdego $a$: ten wzór *jest* pochodną."
+      },
+      "latex": "f(x) = \\frac{x^3}{6} - x \\;\\Rightarrow\\; f'(x) = \\frac{x^2}{2} - 1",
+      "highlight": [
+        "tangent",
+        "tangentLabel"
+      ]
+    },
+    {
+      "text": {
+        "en": "Where the tangent is flat, $f'(a) = 0$: those are the hilltop and the valley of the curve. Drag P there.",
+        "pl": "Tam, gdzie styczna jest pozioma, $f'(a) = 0$: to „szczyt” i „dolina” krzywej. Przeciągnij tam punkt P."
+      },
+      "latex": "f'(a) = 0 \\iff a = \\pm\\sqrt{2} \\approx \\pm 1.41",
+      "highlight": [
+        "tangent",
+        "P"
+      ],
+      "visualState": {
+        "params": {
+          "a": 1.4,
+          "h": 0.05
+        }
+      }
+    }
+  ],
+  "misconceptions": [
+    {
+      "en": "\"A tangent touches the curve at only one point.\" Here the tangent at P can cross the curve again far away; what matters is that it matches the curve's direction at P.",
+      "pl": "„Styczna ma z krzywą tylko jeden punkt wspólny.” Tu styczna w P może przeciąć krzywą daleko dalej; liczy się to, że w P ma ten sam kierunek co krzywa."
+    },
+    {
+      "en": "\"The derivative at $a$ is $f(a)$.\" $f(a)$ is the height of the curve, $f'(a)$ is its steepness. P can be high up on a flat spot.",
+      "pl": "„Pochodna w $a$ to $f(a)$.” $f(a)$ to wysokość krzywej, a $f'(a)$ to jej stromość. Punkt P może być wysoko, a krzywa płaska."
+    },
+    {
+      "en": "\"Just put $h = 0$.\" That gives $0/0$. The limit asks what the slopes approach, not what happens at $h = 0$.",
+      "pl": "„Wystarczy wstawić $h = 0$.” To daje $0/0$. Granica pyta, do czego dążą nachylenia, a nie co dzieje się dla $h = 0$."
+    }
+  ],
+  "check": {
+    "question": {
+      "en": "Write $f'(x)$ for $f(x) = \\frac{x^3}{6} - x$.",
+      "pl": "Zapisz $f'(x)$ dla $f(x) = \\frac{x^3}{6} - x$."
+    },
+    "answerType": "expression",
+    "expected": "x**2/2 - 1",
+    "variables": [
+      "x"
+    ],
+    "hint": {
+      "en": "Differentiate term by term: $(x^n)' = n x^{n-1}$.",
+      "pl": "Różniczkuj wyraz po wyrazie: $(x^n)' = n x^{n-1}$."
+    }
+  },
+  "summary": {
+    "en": "The derivative $f'(a)$ is the limit of secant slopes as the second point slides into the first: the slope of the tangent at $a$. It turns \"speed right now\" into a precise number.",
+    "pl": "Pochodna $f'(a)$ to granica nachyleń siecznych, gdy drugi punkt zbliża się do pierwszego: nachylenie stycznej w $a$. Zamienia „prędkość w tej chwili” w dokładną liczbę."
+  }
+}

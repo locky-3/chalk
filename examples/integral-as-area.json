@@ -1,0 +1,284 @@
+{
+  "id": "integral-as-area",
+  "schemaVersion": 1,
+  "locale": "en",
+  "title": {
+    "en": "The integral is the area under the curve",
+    "pl": "Całka to pole pod wykresem"
+  },
+  "subject": "math",
+  "level": "extended",
+  "hook": {
+    "en": "A car's speed changes every moment. The odometer still knows exactly how far you went. How do you add up infinitely many tiny bits of distance, each one lasting no time at all?",
+    "pl": "Prędkość samochodu zmienia się w każdej chwili. A licznik i tak wie dokładnie, ile przejechałeś. Jak dodać nieskończenie wiele kawałeczków drogi, z których każdy trwa zero czasu?"
+  },
+  "prediction": {
+    "question": {
+      "en": "We cover the area under this rising curve with rectangles whose height comes from their **left** edge. Their total area is…",
+      "pl": "Pokrywamy pole pod tą rosnącą krzywą prostokątami o wysokości wziętej z **lewego** brzegu. Ich łączne pole jest…"
+    },
+    "options": [
+      {
+        "en": "too small",
+        "pl": "za małe"
+      },
+      {
+        "en": "too big",
+        "pl": "za duże"
+      },
+      {
+        "en": "exactly right",
+        "pl": "dokładnie równe"
+      }
+    ],
+    "correctOption": 0
+  },
+  "visual": {
+    "kind": "math",
+    "dimension": "2d",
+    "viewport": {
+      "xMin": -0.5,
+      "xMax": 4.5,
+      "yMin": -0.5,
+      "yMax": 10
+    },
+    "equalAspect": false,
+    "axes": {
+      "x": {
+        "label": {
+          "en": "x",
+          "pl": "x"
+        }
+      },
+      "y": {
+        "label": {
+          "en": "f(x)",
+          "pl": "f(x)"
+        }
+      }
+    },
+    "params": {
+      "a": 0,
+      "b": 3,
+      "n": 4
+    },
+    "controls": [
+      {
+        "param": "n",
+        "label": {
+          "en": "Rectangles n",
+          "pl": "Liczba prostokątów n"
+        },
+        "min": 1,
+        "max": 50,
+        "step": 1
+      },
+      {
+        "param": "a",
+        "label": {
+          "en": "From a",
+          "pl": "Od a"
+        },
+        "min": 0,
+        "max": 2,
+        "step": 0.1
+      },
+      {
+        "param": "b",
+        "label": {
+          "en": "To b",
+          "pl": "Do b"
+        },
+        "min": 2.5,
+        "max": 4,
+        "step": 0.1
+      }
+    ],
+    "derived": {
+      "d": "(b - a)/n",
+      "leftSum": "d*(n + 0.5*(n*a^2 + a*d*n*(n-1) + d^2*(n-1)*n*(2*n-1)/6))",
+      "exact": "(b^3 - a^3)/6 + (b - a)",
+      "error": "exact - leftSum"
+    },
+    "primitives": [
+      {
+        "id": "area",
+        "type": "areaUnder",
+        "of": "f",
+        "from": "a",
+        "to": "b",
+        "color": "success",
+        "label": {
+          "en": "exact area",
+          "pl": "dokładne pole"
+        }
+      },
+      {
+        "id": "rects",
+        "type": "riemann",
+        "of": "f",
+        "from": "a",
+        "to": "b",
+        "n": "n",
+        "rule": "left",
+        "color": "secondary",
+        "label": {
+          "en": "rectangles",
+          "pl": "prostokąty"
+        }
+      },
+      {
+        "id": "f",
+        "type": "function",
+        "expr": "x^2/2 + 1",
+        "color": "primary",
+        "label": {
+          "en": "f(x) = x²/2 + 1",
+          "pl": "f(x) = x²/2 + 1"
+        }
+      },
+      {
+        "id": "riemannLabel",
+        "type": "label",
+        "x": "0",
+        "y": "9.3",
+        "text": {
+          "en": "sum of rectangles = {value}",
+          "pl": "suma prostokątów = {value}"
+        },
+        "value": "leftSum",
+        "digits": 4,
+        "color": "secondary"
+      },
+      {
+        "id": "exactLabel",
+        "type": "label",
+        "x": "0",
+        "y": "8.5",
+        "text": {
+          "en": "exact area = {value}",
+          "pl": "dokładne pole = {value}"
+        },
+        "value": "exact",
+        "digits": 4,
+        "color": "success"
+      },
+      {
+        "id": "errorLabel",
+        "type": "label",
+        "x": "0",
+        "y": "7.7",
+        "text": {
+          "en": "missing = {value}",
+          "pl": "brakuje = {value}"
+        },
+        "value": "error",
+        "digits": 4,
+        "color": "muted"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "text": {
+        "en": "Rectangles are easy: width × height. Slice $[a, b]$ into $n$ strips and use the height of the curve at each strip's left edge.",
+        "pl": "Prostokąty są proste: szerokość × wysokość. Dzielimy $[a, b]$ na $n$ pasków i bierzemy wysokość krzywej na lewym brzegu każdego paska."
+      },
+      "latex": "A \\approx \\sum_{i=0}^{n-1} f(x_i)\\,\\Delta x",
+      "highlight": [
+        "rects",
+        "riemannLabel"
+      ],
+      "visualState": {
+        "params": {
+          "n": 4,
+          "a": 0,
+          "b": 3
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "All strips have the same width. On a rising curve every left-edge rectangle stays below the curve, so the sum falls short.",
+        "pl": "Wszystkie paski mają tę samą szerokość. Na rosnącej krzywej każdy prostokąt „z lewego brzegu” jest pod krzywą, więc suma jest za mała."
+      },
+      "latex": "\\Delta x = \\frac{b-a}{n},\\qquad x_i = a + i\\,\\Delta x",
+      "highlight": [
+        "rects",
+        "errorLabel"
+      ],
+      "visualState": {
+        "params": {
+          "n": 8
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "More, thinner rectangles waste less. The missing area shrinks towards zero, and the limit of the sums is the integral.",
+        "pl": "Więcej, węższych prostokątów to mniej strat. Brakujące pole maleje do zera, a granica sum to całka."
+      },
+      "latex": "\\lim_{n\\to\\infty}\\sum_{i=0}^{n-1} f(x_i)\\,\\Delta x = \\int_a^b f(x)\\,dx",
+      "highlight": [
+        "area",
+        "rects",
+        "exactLabel",
+        "errorLabel"
+      ],
+      "visualState": {
+        "params": {
+          "n": 50
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "We don't need to add infinitely many rectangles: an antiderivative gives the exact area directly.",
+        "pl": "Nie trzeba dodawać nieskończenie wielu prostokątów: funkcja pierwotna od razu daje dokładne pole."
+      },
+      "latex": "\\int_0^3\\left(\\frac{x^2}{2} + 1\\right)dx = \\left[\\frac{x^3}{6} + x\\right]_0^3 = 7.5",
+      "highlight": [
+        "area",
+        "exactLabel"
+      ],
+      "visualState": {
+        "params": {
+          "a": 0,
+          "b": 3,
+          "n": 50
+        }
+      }
+    }
+  ],
+  "misconceptions": [
+    {
+      "en": "\"More rectangles means more area.\" The total stays close to the true area; more rectangles only make the estimate more accurate.",
+      "pl": "„Więcej prostokątów to większe pole.” Suma pozostaje blisko prawdziwego pola; więcej prostokątów tylko poprawia przybliżenie."
+    },
+    {
+      "en": "\"Left sums are always too small.\" Only for increasing functions. On a decreasing curve left rectangles stick out above it.",
+      "pl": "„Sumy lewostronne są zawsze za małe.” Tylko dla funkcji rosnących. Na malejącej krzywej lewe prostokąty wystają ponad nią."
+    },
+    {
+      "en": "\"An integral is always an area.\" Below the x axis the integral counts area as negative; it is a *signed* area.",
+      "pl": "„Całka to zawsze pole.” Pod osią x całka liczy pole ze znakiem minus; to pole *ze znakiem*."
+    }
+  ],
+  "check": {
+    "question": {
+      "en": "What is the area under $f(x) = \\frac{x^2}{2} + 1$ from $x = 0$ to $x = 3$?",
+      "pl": "Ile wynosi pole pod wykresem $f(x) = \\frac{x^2}{2} + 1$ od $x = 0$ do $x = 3$?"
+    },
+    "answerType": "number",
+    "expected": "15/2",
+    "tolerance": 0.01,
+    "hint": {
+      "en": "An antiderivative of $\\frac{x^2}{2} + 1$ is $\\frac{x^3}{6} + x$.",
+      "pl": "Funkcją pierwotną $\\frac{x^2}{2} + 1$ jest $\\frac{x^3}{6} + x$."
+    }
+  },
+  "summary": {
+    "en": "The definite integral $\\int_a^b f(x)\\,dx$ is the limit of Riemann sums of thin rectangles: the (signed) area under the curve. The fundamental theorem of calculus computes it exactly with an antiderivative.",
+    "pl": "Całka oznaczona $\\int_a^b f(x)\\,dx$ to granica sum Riemanna cienkich prostokątów: pole (ze znakiem) pod wykresem. Podstawowe twierdzenie rachunku całkowego liczy je dokładnie za pomocą funkcji pierwotnej."
+  }
+}

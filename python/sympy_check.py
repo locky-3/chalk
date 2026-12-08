@@ -49,6 +49,8 @@ FUNCTIONS: dict[str, Any] = {
     "Min": sp.Min, "Max": sp.Max, "min": sp.Min, "max": sp.Max, "Rational": sp.Rational, "Integer": sp.Integer,
     "Float": sp.Float, "Symbol": sp.Symbol, "diff": sp.diff, "integrate": sp.integrate, "limit": sp.limit,
     "Derivative": sp.Derivative, "Integral": sp.Integral, "oo": sp.oo, "pi": sp.pi, "E": sp.E, "I": sp.I,
+    "gamma": sp.gamma, "erf": sp.erf, "elliptic_k": sp.elliptic_k, "elliptic_e": sp.elliptic_e, "Sum": sp.Sum,
+    "summation": sp.summation, "N": sp.N,
 }
 
 # Aliases applied to identifiers before parsing (Polish and common alternatives).
@@ -121,7 +123,8 @@ def parse(text: str, locale: str | None) -> sp.Expr | sp.Equality:
 def _parse_one(s: str) -> sp.Expr:
     global_dict: dict[str, Any] = {"__builtins__": {}}
     global_dict.update(FUNCTIONS)
-    global_dict.update({"Integer": sp.Integer, "Float": sp.Float, "Rational": sp.Rational, "Symbol": sp.Symbol})
+    # `Function` lets auto_symbol turn unknown calls like f(x) into undefined SymPy functions.
+    global_dict.update({"Integer": sp.Integer, "Float": sp.Float, "Rational": sp.Rational, "Symbol": sp.Symbol, "Function": sp.Function})
     try:
         expr = parse_expr(s, local_dict={}, global_dict=global_dict, transformations=TRANSFORMS, evaluate=True)
     except Exception as exc:  # noqa: BLE001 - surface any parse failure as a message

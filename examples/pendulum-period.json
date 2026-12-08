@@ -1,0 +1,425 @@
+{
+  "id": "pendulum-period",
+  "schemaVersion": 1,
+  "locale": "en",
+  "title": {
+    "en": "Does a bigger swing take longer?",
+    "pl": "Czy większe wychylenie to dłuższy okres?"
+  },
+  "subject": "physics",
+  "level": "extended",
+  "hook": {
+    "en": "Galileo timed a swinging church lamp with his pulse and claimed every swing takes the same time, big or small. Clockmakers built on that idea for centuries. Was he right, or only *almost* right?",
+    "pl": "Galileusz mierzył pulsem kołysanie lampy w katedrze i twierdził, że każde wahnięcie trwa tyle samo, małe czy duże. Zegarmistrzowie opierali się na tym przez stulecia. Miał rację, czy tylko *prawie* rację?"
+  },
+  "prediction": {
+    "question": {
+      "en": "Pull the pendulum further back before letting go. One full swing then takes…",
+      "pl": "Odciągasz wahadło dalej, zanim je puścisz. Jedno pełne wahnięcie trwa wtedy…"
+    },
+    "options": [
+      {
+        "en": "less time",
+        "pl": "krócej"
+      },
+      {
+        "en": "exactly the same time",
+        "pl": "dokładnie tyle samo"
+      },
+      {
+        "en": "more time",
+        "pl": "dłużej"
+      }
+    ],
+    "correctOption": 2,
+    "reveal": {
+      "en": "Almost the same for small swings, but clearly longer for big ones. Watch the real pendulum drift away from its small-angle twin.",
+      "pl": "Prawie tyle samo przy małych wychyleniach, ale wyraźnie dłużej przy dużych. Zobacz, jak prawdziwe wahadło odjeżdża od swojego „małokątowego” bliźniaka."
+    }
+  },
+  "visual": {
+    "kind": "ode",
+    "state": [
+      {
+        "name": "theta",
+        "initial": "theta0*pi/180",
+        "label": {
+          "en": "angle",
+          "pl": "kąt wychylenia"
+        },
+        "unit": "rad"
+      },
+      {
+        "name": "omega",
+        "initial": 0,
+        "label": {
+          "en": "angular velocity",
+          "pl": "prędkość kątowa"
+        },
+        "unit": "rad/s"
+      }
+    ],
+    "derivatives": {
+      "theta": "omega",
+      "omega": "-g/L*sin(theta) - b*omega"
+    },
+    "params": {
+      "L": 1,
+      "g": 9.81,
+      "theta0": 30,
+      "b": 0
+    },
+    "controls": [
+      {
+        "param": "theta0",
+        "label": {
+          "en": "Release angle θ₀",
+          "pl": "Kąt początkowy θ₀"
+        },
+        "unit": "°",
+        "min": 5,
+        "max": 170,
+        "step": 1
+      },
+      {
+        "param": "L",
+        "label": {
+          "en": "Length L",
+          "pl": "Długość L"
+        },
+        "unit": "m",
+        "min": 0.3,
+        "max": 2,
+        "step": 0.1
+      },
+      {
+        "param": "b",
+        "label": {
+          "en": "Damping b",
+          "pl": "Tłumienie b"
+        },
+        "unit": "1/s",
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      }
+    ],
+    "derived": {
+      "th0": "theta0*pi/180",
+      "w0": "sqrt(g/L)",
+      "T0": "2*pi*sqrt(L/g)",
+      "thetaSmall": "th0*cos(w0*t)",
+      "bx": "L*sin(theta)",
+      "by": "-L*cos(theta)",
+      "sx": "L*sin(thetaSmall)",
+      "sy": "-L*cos(thetaSmall)",
+      "thetaDeg": "theta*180/pi",
+      "thetaSmallDeg": "thetaSmall*180/pi"
+    },
+    "integrator": {
+      "method": "rk45",
+      "dt": 0.002,
+      "rtol": 1e-09,
+      "atol": 1e-11
+    },
+    "tMax": 12,
+    "metrics": [
+      {
+        "name": "energy",
+        "expr": "0.5*(L*omega)^2 + g*L*(1 - cos(theta))",
+        "label": {
+          "en": "Energy per kg",
+          "pl": "Energia na kg"
+        },
+        "unit": "J/kg",
+        "conserved": true
+      }
+    ],
+    "scene": {
+      "viewport": {
+        "xMin": -2.3,
+        "xMax": 2.3,
+        "yMin": -2.3,
+        "yMax": 2.3
+      },
+      "equalAspect": true,
+      "grid": false,
+      "primitives": [
+        {
+          "id": "ceiling",
+          "type": "line",
+          "x1": "-0.6",
+          "y1": "0",
+          "x2": "0.6",
+          "y2": "0",
+          "color": "muted",
+          "width": 3
+        },
+        {
+          "id": "ghostRod",
+          "type": "line",
+          "x1": "0",
+          "y1": "0",
+          "x2": "sx",
+          "y2": "sy",
+          "dashed": true,
+          "color": "muted",
+          "label": {
+            "en": "small-angle model",
+            "pl": "model małych kątów"
+          }
+        },
+        {
+          "id": "ghostBob",
+          "type": "circle",
+          "x": "sx",
+          "y": "sy",
+          "r": "0.07",
+          "fill": false,
+          "color": "muted"
+        },
+        {
+          "id": "trail",
+          "type": "trail",
+          "x": "bx",
+          "y": "by",
+          "maxPoints": 600,
+          "color": "secondary"
+        },
+        {
+          "id": "rod",
+          "type": "line",
+          "x1": "0",
+          "y1": "0",
+          "x2": "bx",
+          "y2": "by",
+          "color": "primary",
+          "width": 2
+        },
+        {
+          "id": "pivot",
+          "type": "circle",
+          "x": "0",
+          "y": "0",
+          "r": "0.04",
+          "fill": true,
+          "color": "muted"
+        },
+        {
+          "id": "bob",
+          "type": "circle",
+          "x": "bx",
+          "y": "by",
+          "r": "0.09",
+          "fill": true,
+          "color": "primary",
+          "label": {
+            "en": "bob",
+            "pl": "ciężarek"
+          }
+        },
+        {
+          "id": "gravity",
+          "type": "vector",
+          "x": "bx",
+          "y": "by",
+          "dx": "0",
+          "dy": "-g",
+          "scale": 0.05,
+          "color": "muted",
+          "label": {
+            "en": "mg",
+            "pl": "mg"
+          }
+        },
+        {
+          "id": "gravityTangent",
+          "type": "vector",
+          "x": "bx",
+          "y": "by",
+          "dx": "-g*sin(theta)*cos(theta)",
+          "dy": "-g*sin(theta)*sin(theta)",
+          "scale": 0.05,
+          "color": "danger",
+          "label": {
+            "en": "restoring force",
+            "pl": "siła kierująca"
+          }
+        },
+        {
+          "id": "angleArc",
+          "type": "arc",
+          "x": "0",
+          "y": "0",
+          "r": "0.35",
+          "from": "-pi/2",
+          "to": "-pi/2 + theta",
+          "color": "accent",
+          "label": {
+            "en": "θ",
+            "pl": "θ"
+          }
+        },
+        {
+          "id": "periodLabel",
+          "type": "label",
+          "x": "-2.1",
+          "y": "2",
+          "text": {
+            "en": "small-angle period T₀ = {value}",
+            "pl": "okres dla małych kątów T₀ = {value}"
+          },
+          "value": "T0",
+          "unit": "s",
+          "digits": 2,
+          "color": "muted"
+        },
+        {
+          "id": "anglePlot",
+          "type": "plotVsTime",
+          "series": [
+            {
+              "id": "thetaSeries",
+              "expr": "thetaDeg",
+              "label": {
+                "en": "real pendulum θ(t)",
+                "pl": "prawdziwe wahadło θ(t)"
+              },
+              "color": "primary"
+            },
+            {
+              "id": "thetaSmallSeries",
+              "expr": "thetaSmallDeg",
+              "label": {
+                "en": "small-angle model",
+                "pl": "model małych kątów"
+              },
+              "color": "muted"
+            }
+          ],
+          "yLabel": {
+            "en": "angle",
+            "pl": "kąt"
+          },
+          "yUnit": "°"
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "text": {
+        "en": "Only one part of gravity swings the bob back: the component along its path. The rest just pulls the rod taut.",
+        "pl": "Ciężarek cofa tylko jedna część grawitacji: składowa styczna do toru. Reszta jedynie napina nić."
+      },
+      "latex": "F_t = -mg\\sin\\theta",
+      "highlight": [
+        "gravity",
+        "gravityTangent"
+      ],
+      "visualState": {
+        "time": 0,
+        "playing": false
+      }
+    },
+    {
+      "text": {
+        "en": "Newton's second law along the arc (arc length $L\\theta$) gives the equation of motion. The mass cancels out.",
+        "pl": "Druga zasada dynamiki wzdłuż łuku (długość łuku $L\\theta$) daje równanie ruchu. Masa się skraca."
+      },
+      "latex": "mL\\ddot\\theta = -mg\\sin\\theta \\;\\Rightarrow\\; \\ddot\\theta = -\\frac{g}{L}\\sin\\theta",
+      "highlight": [
+        "angleArc",
+        "rod"
+      ],
+      "visualState": {
+        "playing": true
+      }
+    },
+    {
+      "text": {
+        "en": "For small angles $\\sin\\theta \\approx \\theta$ (in radians). The dashed twin uses this approximation, and at 10° you can barely tell them apart.",
+        "pl": "Dla małych kątów $\\sin\\theta \\approx \\theta$ (w radianach). Przerywany bliźniak korzysta z tego przybliżenia; przy 10° prawie nie da się ich odróżnić."
+      },
+      "latex": "\\sin\\theta \\approx \\theta \\;\\Rightarrow\\; \\ddot\\theta = -\\frac{g}{L}\\,\\theta",
+      "highlight": [
+        "ghostBob",
+        "ghostRod",
+        "anglePlot"
+      ],
+      "visualState": {
+        "params": {
+          "theta0": 10
+        },
+        "time": 0,
+        "playing": true
+      }
+    },
+    {
+      "text": {
+        "en": "That is a harmonic oscillator: the period does not depend on the amplitude at all, only on $L$ and $g$. This is Galileo's claim.",
+        "pl": "To oscylator harmoniczny: okres w ogóle nie zależy od amplitudy, tylko od $L$ i $g$. To właśnie twierdzenie Galileusza."
+      },
+      "latex": "\\theta(t) = \\theta_0\\cos\\!\\left(\\sqrt{g/L}\\,t\\right),\\qquad T_0 = 2\\pi\\sqrt{\\frac{L}{g}}",
+      "highlight": [
+        "periodLabel",
+        "thetaSmallSeries"
+      ]
+    },
+    {
+      "text": {
+        "en": "At 80° the approximation breaks: $\\sin\\theta < \\theta$, so the restoring force is weaker than the model assumes and the real swing takes about 14% longer.",
+        "pl": "Przy 80° przybliżenie zawodzi: $\\sin\\theta < \\theta$, więc siła kierująca jest słabsza, niż zakłada model, i prawdziwe wahnięcie trwa około 14% dłużej."
+      },
+      "latex": "T = T_0\\cdot\\frac{2}{\\pi}\\,K\\!\\left(\\sin^2\\frac{\\theta_0}{2}\\right),\\qquad T(80^\\circ) \\approx 1.14\\,T_0",
+      "highlight": [
+        "bob",
+        "ghostBob",
+        "anglePlot"
+      ],
+      "visualState": {
+        "params": {
+          "theta0": 80
+        },
+        "time": 0,
+        "playing": true
+      }
+    }
+  ],
+  "misconceptions": [
+    {
+      "en": "\"A heavier bob swings faster.\" The mass cancels: the period depends only on length, gravity and (for big swings) amplitude.",
+      "pl": "„Cięższy ciężarek waha się szybciej.” Masa się skraca: okres zależy tylko od długości, grawitacji i (przy dużych wychyleniach) amplitudy."
+    },
+    {
+      "en": "\"The period never depends on the amplitude.\" Only in the small-angle approximation. Big swings are measurably slower.",
+      "pl": "„Okres nigdy nie zależy od amplitudy.” Tylko w przybliżeniu małych kątów. Duże wahnięcia są wyraźnie wolniejsze."
+    },
+    {
+      "en": "\"The whole weight $mg$ pulls the bob back.\" Only the tangential component $mg\\sin\\theta$ does; the radial part is balanced by the rod.",
+      "pl": "„Cały ciężar $mg$ cofa ciężarek.” Robi to tylko składowa styczna $mg\\sin\\theta$; składową radialną równoważy nić."
+    }
+  ],
+  "check": {
+    "question": {
+      "en": "Small-angle period of a pendulum with $L = 1$ m on Earth ($g = 9.81$ m/s²), in seconds?",
+      "pl": "Okres wahadła o długości $L = 1$ m na Ziemi ($g = 9.81$ m/s²) dla małych wychyleń, w sekundach?"
+    },
+    "answerType": "number",
+    "expected": "2*pi*sqrt(1/9.81)",
+    "tolerance": 0.01,
+    "unit": "s",
+    "hint": {
+      "en": "Use $T_0 = 2\\pi\\sqrt{L/g}$.",
+      "pl": "Skorzystaj z $T_0 = 2\\pi\\sqrt{L/g}$."
+    },
+    "explanation": {
+      "en": "$T_0 = 2\\pi\\sqrt{1/9.81} \\approx 2.01$ s, which is why a 1 m pendulum ticks roughly once per second each way.",
+      "pl": "$T_0 = 2\\pi\\sqrt{1/9.81} \\approx 2.01$ s, dlatego wahadło o długości 1 m „tyka” mniej więcej raz na sekundę w każdą stronę."
+    }
+  },
+  "summary": {
+    "en": "The exact equation $\\ddot\\theta = -\\frac{g}{L}\\sin\\theta$ is nonlinear. For small swings $\\sin\\theta\\approx\\theta$ turns it into a harmonic oscillator with $T_0 = 2\\pi\\sqrt{L/g}$, independent of amplitude. Galileo was *almost* right: big swings take longer.",
+    "pl": "Dokładne równanie $\\ddot\\theta = -\\frac{g}{L}\\sin\\theta$ jest nieliniowe. Dla małych wychyleń $\\sin\\theta\\approx\\theta$ zamienia je w oscylator harmoniczny o okresie $T_0 = 2\\pi\\sqrt{L/g}$, niezależnym od amplitudy. Galileusz miał *prawie* rację: duże wahnięcia trwają dłużej."
+  }
+}
