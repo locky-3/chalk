@@ -47,8 +47,10 @@ interface CallSpec {
 
 interface ScopedExpr extends CompiledExpr {
   readonly calls: Array<{ name: string; args: ReadonlyMap<number, string> }>;
-  evaluate(scope: NumericScope, helpers?: Helpers): number;
+  evaluate(scope: NumericScope | ReadonlyMap<string, number>, helpers?: Helpers): number;
 }
+
+const helperSymbol = (name: string) => `$chalk_helper_${name}`;
 
 export type ParseResult = { ok: true; expr: CompiledExpr } | { ok: false; error: ExprError };
 
@@ -79,6 +81,7 @@ export function parseScopedExpr(
   const symbols = new Set<string>();
   const literals = new Map<MathNode, string>();
   const customCalls: ScopedExpr["calls"] = [];
+  const customFunctions = new Map<MathNode, string>();
   let problem: string | null = null;
   node.traverse((n: MathNode, path: string, parent: MathNode | null) => {
     if (problem) return;
@@ -94,6 +97,7 @@ export function parseScopedExpr(
       const name = call.fn.type === "SymbolNode" ? (call.fn as SymbolNode).name : "";
       const spec = calls?.get(name);
       if (spec) {
+        customFunctions.set(call.fn, helperSymbol(name));
         if (call.args.length !== spec.arity) {
           problem = `Function "${name}" requires ${spec.arity} arguments`;
           return;
@@ -125,7 +129,11 @@ export function parseScopedExpr(
   if (problem) return { ok: false, error: { message: `${problem} in "${source}"` } };
   let compiled: EvalFunction;
   try {
-    if (literals.size) node = node.transform((n) => literals.has(n) ? new math.ConstantNode(literals.get(n)!) : n);
+    if (customFunctions.size) node = node.transform((n) => {
+      if (literals.has(n)) return new math.ConstantNode(literals.get(n)!);
+      if (customFunctions.has(n)) return new math.SymbolNode(customFunctions.get(n)!);
+      return n;
+    });
     compiled = node.compile();
   } catch (e) {
     return { ok: false, error: { message: `Cannot compile "${source}": ${(e as Error).message}` } };
@@ -139,7 +147,14 @@ export function parseScopedExpr(
       evaluate(scope, helpers) {
         let v: unknown;
         try {
-          v = compiled.evaluate(helpers || Object.getPrototypeOf(scope) === null ? { ...scope, ...helpers } : scope);
+          if (helpers) {
+            const values = scope instanceof Map ? new Map(scope) : new Map(Object.entries(scope));
+            const extended: Map<string, number | Helpers[string]> = values;
+            for (const [name, helper] of Object.entries(helpers)) extended.set(helperSymbol(name), helper);
+            v = compiled.evaluate(extended);
+          } else {
+            v = compiled.evaluate(scope instanceof Map ? scope : { ...scope });
+          }
         } catch {
           return Number.NaN;
         }
@@ -153,7 +168,11 @@ export function parseScopedExpr(
 
 /** Parse or throw (for engine runtime, after validation succeeded). */
 export function compileExpr(source: string | number, allowed: ReadonlySet<string> | null = null): CompiledExpr {
-  const r = parseExpr(source, allowed);
+  return compileScopedExpr(source, allowed);
+}
+
+export function compileScopedExpr(source: string | number, allowed: ReadonlySet<string> | null = null): ScopedExpr {
+  const r = parseScopedExpr(source, allowed);
   if (!r.ok) throw new Error(r.error.message);
   return r.expr;
 }

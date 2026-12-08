@@ -9,7 +9,7 @@ type Primitive = ScenePrimitive | MathPrimitive;
 type Point = [number, number];
 
 /** A source primitive with numeric fields and optional sampled geometry. */
-export interface EvaluatedPrimitive<P extends Primitive = Primitive> {
+export interface EvaluatedPrimitive<P extends Primitive = ScenePrimitive> {
   /** The source primitive (id, type, label, color, flags...). */
   source: P;
   visible: boolean;
@@ -30,7 +30,7 @@ export interface EvaluatedPrimitive<P extends Primitive = Primitive> {
   polygons?: Point[][];
 }
 
-export interface Frame<P extends Primitive = Primitive> {
+export interface Frame<P extends Primitive = ScenePrimitive> {
   t: number;
   /** Everything in scope at time t: params, state, derived, metrics. */
   values: Record<string, number>;
@@ -49,7 +49,7 @@ export type MathFrame = Frame<MathPrimitive>;
 type RuntimeFrame<K extends VisualKind> = K extends "world" ? WorldFrame
   : K extends "math" ? MathFrame : Frame<ScenePrimitive>;
 
-export interface SimulationInstance<F extends Frame = Frame> {
+export interface SimulationInstance<F extends Frame<Primitive> = Frame> {
   readonly kind: VisualKind;
   /** End time in seconds (after a stop event: the stop time). */
   readonly duration: number;

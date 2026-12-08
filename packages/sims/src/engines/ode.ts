@@ -1,5 +1,5 @@
 import type { OdeVisual, Params, ScenePrimitive, StaticEngine, ValidationIssue } from "@chalk/schema";
-import { CONSTANTS, compileExpr, type CompiledExpr } from "../expr.js";
+import { CONSTANTS, compileScopedExpr as compileExpr } from "../expr.js";
 import { CompiledScene, sceneElementIds, validateScene } from "../scene-eval.js";
 import type { CreateOptions, Frame, RuntimeEngine, SimulationInstance } from "../types.js";
 
@@ -70,6 +70,8 @@ export const odeStaticEngine: StaticEngine<"ode"> = {
   },
 };
 
+type CompiledExpr = ReturnType<typeof compileExpr>;
+
 interface Compiled {
   names: string[];
   initial: CompiledExpr[];
@@ -133,15 +135,16 @@ class OdeSimulation implements SimulationInstance<Frame<ScenePrimitive>> {
     }
   }
 
-  private scope(t: number, y: State): Record<string, number> {
-    const s: Record<string, number> = Object.assign(Object.create(null), this.p, { t });
-    this.c.names.forEach((n, i) => (s[n] = y[i]!));
-    for (const [k, e] of this.c.derived) s[k] = e.evaluate(s);
+  private scope(t: number, y: State) {
+    const s = new Map(Object.entries(this.p));
+    s.set("t", t);
+    this.c.names.forEach((name, i) => s.set(name, y[i]!));
+    for (const [name, expr] of this.c.derived) s.set(name, expr.evaluate(s));
     return s;
   }
 
-  private values(scope: Record<string, number>) {
-    return { ...scope, ...Object.fromEntries(this.c.metrics.map(([name, expr]) => [name, expr.evaluate(scope)])) };
+  private values(scope: ReadonlyMap<string, number>) {
+    return Object.fromEntries([...scope, ...this.c.metrics.map(([name, expr]): [string, number] => [name, expr.evaluate(scope)])]);
   }
 
   private readonly f = (t: number, y: State): State => {
