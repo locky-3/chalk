@@ -78,15 +78,15 @@ export class CompiledScene {
     });
   }
 
-  evaluate(scope: Record<string, number>, history: () => Array<Record<string, number>>): EvaluatedPrimitive[] {
+  evaluate(scope: Record<string, number>, history: () => Array<Record<string, number>>): EvaluatedPrimitive<ScenePrimitive>[] {
     let hist: Array<Record<string, number>> | null = null;
     const getHistory = () => (hist ??= history());
     return this.prims.map((c) => {
       const values: Record<string, number> = {};
       for (const [k, e] of c.fields) values[k] = e.evaluate(scope);
-      const out: EvaluatedPrimitive = {
+      const out: EvaluatedPrimitive<ScenePrimitive> = {
         source: c.source,
-        visible: c.visibleWhen ? c.visibleWhen.evaluate(scope) !== 0 : true,
+        visible: c.visibleWhen ? Boolean(c.visibleWhen.evaluate(scope)) : true,
         values,
       };
       if (c.points) out.points = c.points.map(([x, y]) => [x.evaluate(scope), y.evaluate(scope)]);

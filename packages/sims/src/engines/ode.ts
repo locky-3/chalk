@@ -1,23 +1,13 @@
-import type { OdeVisual, Params, StaticEngine, ValidationIssue } from "@chalk/schema";
-import { CONSTANTS, compileExpr, evalNumOrExpr, parseExpr, type CompiledExpr } from "../expr.js";
+import type { OdeVisual, Params, ScenePrimitive, StaticEngine, ValidationIssue } from "@chalk/schema";
+import { CONSTANTS, compileScopedExpr as compileExpr } from "../expr.js";
 import { CompiledScene, sceneElementIds, validateScene } from "../scene-eval.js";
 import type { CreateOptions, Frame, RuntimeEngine, SimulationInstance } from "../types.js";
 
-/**
- * MINIMAL Phase-0 ode engine (owner: SIMS will replace internals; keep the interfaces).
- * Fixed-step RK4 for both "rk4" and "rk45", events located by bisection, linear interpolation.
- */
+import { checkControls, checkExpr as check, checkIds, issue as err } from "../validation.js";
+import { rk4, rk45, type State, type Step } from "./integrators.js";
 
 const DEFAULT_DT = 0.01;
 const MAX_STEPS = 200_000;
-
-type Path = (string | number)[];
-const err = (code: string, path: Path, message: string): ValidationIssue => ({ severity: "error", code, path, message });
-
-function check(src: string | number, allowed: ReadonlySet<string>, path: Path, out: ValidationIssue[]): void {
-  const r = parseExpr(src, allowed);
-  if (!r.ok) out.push(err("expr", path, r.error.message));
-}
 
 export const odeStaticEngine: StaticEngine<"ode"> = {
   kind: "ode",
@@ -43,7 +33,7 @@ export const odeStaticEngine: StaticEngine<"ode"> = {
       derivedScope.add(name);
     }
     for (const s of stateNames) {
-      if (!(s in v.derivatives)) issues.push(err("missing_derivative", ["derivatives"], `No derivative for state "${s}"`));
+      if (!Object.hasOwn(v.derivatives, s)) issues.push(err("missing_derivative", ["derivatives"], `No derivative for state "${s}"`));
     }
     for (const [name, src] of Object.entries(v.derivatives)) {
       if (!stateNames.includes(name)) issues.push(err("unknown_state", ["derivatives", name], `"${name}" is not a state variable`));
@@ -61,11 +51,16 @@ export const odeStaticEngine: StaticEngine<"ode"> = {
       check(m.expr, derivedScope, ["metrics", i, "expr"], issues);
       metricScope.add(m.name);
     });
-    v.controls.forEach((c, i) => {
-      const value = v.params[c.param];
-      if (value === undefined) issues.push(err("unknown_param", ["controls", i, "param"], `Control references unknown param "${c.param}"`));
-      else if (value < c.min || value > c.max)
-        issues.push(err("param_out_of_range", ["controls", i], `Param "${c.param}" = ${value} is outside [${c.min}, ${c.max}]`));
+    checkControls(v.params, v.controls, issues);
+    checkIds((v.events ?? []).map((e, i) => [e.id, ["events", i, "id"]]), issues);
+    const metricNames = new Set(derivedScope);
+    v.metrics?.forEach((m, i) => {
+      for (const name of [m.name, `${m.name}_drift`]) {
+        if (metricNames.has(name) || CONSTANTS.has(name)) {
+          issues.push(err("name_collision", ["metrics", i, "name"], `Metric name "${name}" is already in scope`));
+        }
+        metricNames.add(name);
+      }
     });
     issues.push(...validateScene(v.scene, metricScope, ["scene"]));
     return issues;
@@ -75,8 +70,12 @@ export const odeStaticEngine: StaticEngine<"ode"> = {
   },
 };
 
+type CompiledExpr = ReturnType<typeof compileExpr>;
+
 interface Compiled {
   names: string[];
+  initial: CompiledExpr[];
+  tMax: CompiledExpr;
   derived: Array<[string, CompiledExpr]>;
   derivs: CompiledExpr[];
   events: Array<{ id: string; when: CompiledExpr; action: "stop" | "set"; set: Array<[number, CompiledExpr]> }>;
@@ -87,6 +86,8 @@ function compile(v: OdeVisual): Compiled {
   const names = v.state.map((s) => s.name);
   return {
     names,
+    initial: v.state.map((s) => compileExpr(s.initial)),
+    tMax: compileExpr(v.tMax),
     derived: Object.entries(v.derived ?? {}).map(([k, src]) => [k, compileExpr(src)]),
     derivs: names.map((n) => compileExpr(v.derivatives[n] ?? "0")),
     events: (v.events ?? []).map((e) => ({
@@ -99,15 +100,19 @@ function compile(v: OdeVisual): Compiled {
   };
 }
 
-class OdeSimulation implements SimulationInstance {
+interface HistoryPoint {
+  t: number;
+  values: Record<string, number>;
+  next?: { step: Step; h: number };
+}
+
+class OdeSimulation implements SimulationInstance<Frame<ScenePrimitive>> {
   readonly kind = "ode" as const;
   private p: Params;
   private readonly c: Compiled;
   private readonly scene: CompiledScene;
-  private times: number[] = [];
-  private states: Float64Array[] = [];
+  private history: HistoryPoint[] = [];
   private haltReason: string | undefined;
-  private _duration = 0;
 
   constructor(private readonly v: OdeVisual, opts: CreateOptions = {}) {
     this.p = { ...v.params, ...(opts.params as Params | undefined) };
@@ -116,144 +121,147 @@ class OdeSimulation implements SimulationInstance {
     this.run();
   }
 
-  get duration() {
-    return this._duration;
-  }
-  get params() {
-    return this.p;
-  }
+  get duration() { return this.history.at(-1)?.t ?? 0; }
+  get params() { return this.p; }
 
   setParams(params: Partial<Params>) {
+    const previous = this.p;
     this.p = { ...this.p, ...(params as Params) };
-    this.run();
+    try {
+      this.run();
+    } catch (error) {
+      this.p = previous;
+      throw error;
+    }
   }
 
-  private scope(t: number, y: ArrayLike<number>): Record<string, number> {
-    const s: Record<string, number> = { ...this.p, t };
-    this.c.names.forEach((n, i) => (s[n] = y[i]!));
-    for (const [k, e] of this.c.derived) s[k] = e.evaluate(s);
+  private scope(t: number, y: State) {
+    const s = new Map(Object.entries(this.p));
+    s.set("t", t);
+    this.c.names.forEach((name, i) => s.set(name, y[i]!));
+    for (const [name, expr] of this.c.derived) s.set(name, expr.evaluate(s));
     return s;
   }
 
-  private f(t: number, y: Float64Array): Float64Array {
+  private values(scope: ReadonlyMap<string, number>) {
+    return Object.fromEntries([...scope, ...this.c.metrics.map(([name, expr]): [string, number] => [name, expr.evaluate(scope)])]);
+  }
+
+  private readonly f = (t: number, y: State): State => {
     const s = this.scope(t, y);
     return Float64Array.from(this.c.derivs, (d) => d.evaluate(s));
-  }
-
-  private rk4(t: number, y: Float64Array, h: number): Float64Array {
-    const add = (a: Float64Array, b: Float64Array, k: number) => a.map((v, i) => v + k * b[i]!);
-    const k1 = this.f(t, y);
-    const k2 = this.f(t + h / 2, add(y, k1, h / 2));
-    const k3 = this.f(t + h / 2, add(y, k2, h / 2));
-    const k4 = this.f(t + h, add(y, k3, h));
-    return y.map((v, i) => v + (h / 6) * (k1[i]! + 2 * k2[i]! + 2 * k3[i]! + k4[i]!));
-  }
-
-  private triggered(t: number, y: Float64Array): number[] {
-    const s = this.scope(t, y);
-    return this.c.events.map((e) => e.when.evaluate(s));
-  }
+  };
 
   private run() {
-    const pScope = { ...this.p };
-    const tMax = evalNumOrExpr(this.v.tMax, pScope);
-    const dt = this.v.integrator?.dt ?? DEFAULT_DT;
-    let y: Float64Array = Float64Array.from(this.v.state, (s) => evalNumOrExpr(s.initial, pScope));
+    const tMax = this.c.tMax.evaluate(this.p);
+    let y: State = Float64Array.from(this.c.initial, (e) => e.evaluate(this.p));
+    if (!Number.isFinite(tMax) || tMax < 0 || !y.every(Number.isFinite)) {
+      throw new Error("ODE requires finite initial conditions and a nonnegative finite tMax");
+    }
+
+    const { method, dt = DEFAULT_DT, rtol = 1e-6, atol = 1e-9 } = this.v.integrator ?? {};
+    const adaptive = method === "rk45";
     let t = 0;
-    this.times = [0];
-    this.states = [y];
-    this.haltReason = undefined;
-    let prev = this.triggered(t, y);
-    let steps = 0;
-    while (t < tMax - 1e-12 && steps++ < MAX_STEPS) {
-      const h = Math.min(dt, tMax - t);
-      let yn = this.rk4(t, y, h);
-      let tn = t + h;
-      const now = this.triggered(tn, yn);
-      const fired = this.c.events.findIndex((_, i) => !prev[i] && now[i]);
-      if (fired >= 0) {
-        // Bisect the step to locate the crossing.
+    let h = dt;
+    let haltReason: string | undefined;
+    let scope = this.scope(t, y);
+    const history: HistoryPoint[] = [{ t, values: this.values(scope) }];
+    const active = this.c.events.map((e) => Boolean(e.when.evaluate(scope)));
+
+    for (let steps = 0; t < tMax && steps < MAX_STEPS; steps++) {
+      h = Math.min(h, tMax - t);
+      if (t + h === t) throw new Error("ODE integrator step underflow");
+      const step = adaptive ? rk45(this.f, t, y, h, rtol, atol) : rk4(this.f, t, y, h);
+      if (!Number.isFinite(step.error) || !step.end.every(Number.isFinite)) {
+        if (!adaptive) throw new Error("ODE integration produced a non-finite state");
+        h *= 0.2;
+        continue;
+      }
+
+      const factor = Math.min(5, Math.max(0.2, 0.9 * step.error ** -0.2));
+      if (adaptive && step.error > 1) {
+        h *= factor;
+        continue;
+      }
+
+      let nextT = t + h;
+      let nextY = step.end;
+      let nextScope = this.scope(nextT, nextY);
+      const crossings: { index: number; fraction: number }[] = [];
+      this.c.events.forEach((event, index) => {
+        if (active[index] || !event.when.evaluate(nextScope)) return;
         let lo = 0;
-        let hi = h;
-        for (let k = 0; k < 40; k++) {
+        let hi = 1;
+        for (let k = 0; k < 48 && (hi - lo) * h > 1e-12; k++) {
           const mid = (lo + hi) / 2;
-          if (this.triggered(t + mid, this.rk4(t, y, mid))[fired]) hi = mid;
+          if (event.when.evaluate(this.scope(t + h * mid, step.at(mid)))) hi = mid;
           else lo = mid;
         }
-        tn = t + hi;
-        yn = this.rk4(t, y, hi);
-        const ev = this.c.events[fired]!;
-        if (ev.action === "stop") {
-          this.times.push(tn);
-          this.states.push(yn);
-          this.haltReason = ev.id;
-          break;
+        crossings.push({ index, fraction: hi });
+      });
+      crossings.sort((a, b) => a.fraction - b.fraction || a.index - b.index);
+
+      const first = crossings[0];
+      if (first) {
+        nextT = t + h * first.fraction;
+        nextY = step.at(first.fraction).slice();
+        const before = this.scope(nextT, nextY);
+        for (const crossing of crossings) {
+          if ((crossing.fraction - first.fraction) * h > 1e-12) break;
+          const event = this.c.events[crossing.index]!;
+          if (event.action === "stop") {
+            haltReason = event.id;
+            break;
+          }
+          for (const [index, e] of event.set) if (index >= 0) nextY[index] = e.evaluate(before);
         }
-        const s = this.scope(tn, yn);
-        const next = Float64Array.from(yn);
-        for (const [idx, e] of ev.set) if (idx >= 0) next[idx] = e.evaluate(s);
-        yn = next;
+        nextScope = this.scope(nextT, nextY);
       }
-      t = tn;
-      y = yn;
-      this.times.push(t);
-      this.states.push(y);
-      prev = this.triggered(t, y);
+
+      history.at(-1)!.next = { step, h };
+      t = nextT;
+      y = nextY;
+      scope = nextScope;
+      history.push({ t, values: this.values(scope) });
+      if (haltReason !== undefined) break;
+      this.c.events.forEach((e, i) => { active[i] = Boolean(e.when.evaluate(scope)); });
+      h = adaptive ? h * factor : dt;
     }
-    this._duration = this.times[this.times.length - 1] ?? 0;
+    if (!haltReason && t < tMax) throw new Error("ODE integration exceeded the step limit");
+    this.history = history;
+    this.haltReason = haltReason;
   }
 
-  private stateAt(t: number): Float64Array {
-    const ts = this.times;
-    if (t <= 0) return this.states[0]!;
-    if (t >= this._duration) return this.states[this.states.length - 1]!;
+  sample(tReq: number): Frame<ScenePrimitive> {
+    const t = Math.max(0, Math.min(tReq, this.duration));
+    const history = this.history;
     let lo = 0;
-    let hi = ts.length - 1;
+    let hi = history.length;
     while (hi - lo > 1) {
       const mid = (lo + hi) >> 1;
-      if (ts[mid]! <= t) lo = mid;
+      if (history[mid]!.t <= t) lo = mid;
       else hi = mid;
     }
-    const a = this.states[lo]!;
-    const b = this.states[hi]!;
-    const w = (t - ts[lo]!) / (ts[hi]! - ts[lo]! || 1);
-    return a.map((v, i) => v + w * (b[i]! - v));
-  }
-
-  sample(tReq: number): Frame {
-    const t = Math.max(0, Math.min(tReq, this._duration));
-    const values = this.scope(t, this.stateAt(t));
-    for (const [k, e] of this.c.metrics) values[k] = e.evaluate(values);
-    const history = () => {
-      const out: Array<Record<string, number>> = [];
-      for (let i = 0; i < this.times.length && this.times[i]! <= t; i++) {
-        const s = this.scope(this.times[i]!, this.states[i]!);
-        for (const [k, e] of this.c.metrics) s[k] = e.evaluate(s);
-        out.push(s);
-      }
-      return out;
-    };
-    const halted = this.haltReason !== undefined && t >= this._duration;
-    const frame: Frame = { t, values, primitives: this.scene.evaluate(values, history), halted };
-    if (halted && this.haltReason) frame.haltReason = this.haltReason;
-    return frame;
+    const point = history[lo]!;
+    const values = point.next && point.t !== t
+      ? this.values(this.scope(t, point.next.step.at((t - point.t) / point.next.h)))
+      : { ...point.values };
+    const halted = this.haltReason !== undefined && t >= this.duration;
+    const primitives = this.scene.evaluate(values, () => history.slice(0, lo + 1).map((p) => p.values));
+    return { t, values, primitives, halted, ...(halted && { haltReason: this.haltReason }) };
   }
 
   metrics() {
-    const end = this.sample(this._duration).values;
-    const start = this.sample(0).values;
-    const out: Record<string, number> = {};
-    for (const [k] of this.c.metrics) {
-      out[k] = end[k]!;
-      const s = start[k]!;
-      out[`${k}_drift`] = Math.abs(end[k]! - s) / (Math.abs(s) || 1);
-    }
-    return out;
+    const start = this.history[0]?.values ?? {};
+    const end = this.history.at(-1)?.values ?? {};
+    return Object.fromEntries(this.c.metrics.flatMap(([k]) => [
+      [k, end[k]!],
+      [`${k}_drift`, Math.abs(end[k]! - start[k]!) / (Math.abs(start[k]!) || 1)],
+    ]));
   }
 
   dispose() {
-    this.times = [];
-    this.states = [];
+    this.history = [];
   }
 }
 

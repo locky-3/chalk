@@ -16,4 +16,9 @@ Template:
 
 ---
 
-_No requests yet._
+## CR-1 [SIMS] Refresh the workspace lockfile for Rapier
+- Status: done (LEAD regenerated pnpm-lock.yaml when merging feat/sims)
+- Package/file: pnpm-lock.yaml
+- Request: Regenerate and commit the root lockfile after integrating the @chalk/sims dependency on @dimforge/rapier2d-compat 0.21.0.
+- Why: pnpm frozen installs require the new importer entry and resolved package. SIMS owns the dependency declaration in packages/sims/package.json and LEAD owns the workspace lockfile update.
+- Local adapter meanwhile: Install the pinned dependency with `pnpm install --no-lockfile` for local verification.
