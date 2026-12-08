@@ -100,3 +100,42 @@ The example generator resolves bilingual annotations to actual line events. It
 keeps the trace verbatim, so process-local object IDs can differ between runs.
 The Fibonacci example shares an explicit memo dictionary to show both cache
 state and the reduction in traced function calls.
+
+## 2026-12-08 [LEAD] Phase 2: roles delegated to different models
+At the start of Phase 2, no SIMS, VIEWER or ALGO branch existed. On the user's instruction to balance cost
+and performance across providers, LEAD delegated each role to its own worktree and branch: SIMS to Codex
+gpt-6.2-sol (high reasoning: numerics, Rapier, math sampling), ALGO to Codex gpt-6.2-sol (medium: tracer
+and analysis), and VIEWER to Claude Sonnet 5.5 (UI). LEAD (Claude Opus) integrates and merges.
+
+## 2026-12-08 [LEAD] SymPy runs as a persistent worker
+`sympy_check.py --serve` reads JSON lines and replies with one line per request, echoing `id`. The server
+keeps one worker alive so that grading a student answer does not pay the ~1 s SymPy import each time.
+A request that takes longer than 20 s kills and restarts the worker.
+
+## 2026-12-08 [LEAD] Parsing untrusted math input
+Student answers reach SymPy, whose `parse_expr` uses eval internally. Defences: a character whitelist
+(no quotes, brackets, braces or `:` attribute tricks; `:` becomes division), a ban on identifiers starting
+with `_` or containing `__`, `__builtins__` set to `{}`, and a curated function namespace. Unknown names
+become symbols. With implicit multiplication, `f(x)` for an unknown `f` means `f*x`, which is right for
+student input like `a(b+c)`. There is no `split_symbols`, so `v0`, `alpha` and `range` stay single symbols.
+
+## 2026-12-08 [LEAD] Decimal commas vs argument commas
+A comma between digits is a decimal separator when the locale is `pl`, when `;` appears (then `;` separates
+arguments), or when the input has no parentheses (a bare `40,77`). Otherwise commas separate arguments.
+Lesson authors should keep `check.expected` free of comma-separated arguments (prefer `15/2` over
+`integrate(f, (x, 0, 3))`), because the viewer sends Polish answers with `locale: "pl"`.
+
+## 2026-12-08 [LEAD] Viewer server security
+The server binds 127.0.0.1 only and answers HTTP/WS only when `Host` is loopback (a DNS-rebinding guard).
+It ignores client-reported `check_answer.correct`, caps request bodies at 1 MB and validates every message
+with Zod. Static files are served from the viewer build with a path-traversal check.
+
+## 2026-12-08 [LEAD] Publishing layout
+`chalk-mcp` ships a bundled CLI (`bundle/cli.js`) with the workspace packages inlined, so `@chalk/*`
+packages never need to be published. The viewer build, Python helpers, examples and skill are copied into
+the package by `scripts/bundle.mjs` (also the `prepack` hook). `npm publish` has not been run.
+
+## 2026-12-08 [LEAD] Skill installation helper
+`chalk-mcp install-skill` copies SKILL.md to `.claude/skills/chalk/` (Claude Code) or `.agents/skills/chalk/`
+(Codex, which reads skills from `~/.agents/skills` and `<repo>/.agents/skills`), with `--global` for the
+home directory. This gives the README a single command that works for both agents.

@@ -53,8 +53,8 @@ Placeholders that their owners replace (keep the exported signatures):
 - `@chalk/sims` `engines/ode.ts`: minimal fixed-step RK4. SIMS adds adaptive RK45 and keeps `odeStaticEngine` and `odeRuntimeEngine`.
 - `@chalk/algo` `analyzeTrace`: naive (lists become arrays, everything else is a scalar). ALGO replaces it.
 - `@chalk/viewer` `App.tsx`: raw-JSON shell. VIEWER replaces it.
-- `chalk-mcp`: `preview_visual`, `trace_code` and `verify_math` are stubs, and `show_lesson` doesn't serve a page yet. LEAD fixes these in Phase 2.
-- `python/sympy_check.py`: I/O contract only. LEAD finishes it in Phase 2.
+- ~~`chalk-mcp` stubs~~ and ~~`python/sympy_check.py`~~: done in Phase 2 (LEAD).
+- ~~`@chalk/algo` `analyzeTrace`~~: replaced by ALGO in Phase 2.
 
 ## 2. How to run
 
@@ -350,9 +350,16 @@ Example keys are `bubble-sort`, `quicksort`, `binary-search`, `bfs`, `fibonacci`
 - **WebSocket** `ws://<host>/ws`. Message types are `ServerMessage` and `ClientMessage` in `packages/schema/src/events.ts`:
   - server → client: `hello`, `lesson` (hot-swap), `check_result`
   - client → server: `hello`, `event` (`StudentEvent`), `check` (`requestId`, `lessonId`, `answer`, `locale`)
-- **HTTP** (served by `chalk-mcp` in Phase 2 on `127.0.0.1:<port>`, default 4747, next free port if taken):
-  `GET /` (viewer build), `GET /?lesson=<id>`, `GET /api/lessons` (ids), `GET /api/lessons/:id`,
-  `GET /api/lessons/current`, `POST /api/events` (fallback when WS is down), `POST /api/check`.
+- **HTTP** (served by `chalk-mcp` on `127.0.0.1:<port>`, default 4747, next free port if taken; the server is
+  started lazily by the first `show_lesson` / `preview_visual`; requests whose `Host` is not loopback get 403):
+  `GET /` (viewer build), `GET /?lesson=<id>`, `GET /api/lessons` (`{ ids, current }`), `GET /api/lessons/:id`,
+  `GET /api/lessons/current`, `GET /api/health`, `POST /api/events` (one `StudentEvent` or an array;
+  fallback when WS is down), `POST /api/check` (`{ lessonId, answer, locale }` → `{ correct, normalized?, feedback?, error? }`).
+- The server never trusts client-reported correctness: `check_answer` events sent by the viewer are ignored;
+  the server records its own `check_answer` (with `correct`) for every `check` it grades.
+- **Preview hooks** (used by `preview_visual`): `?lesson=<key>&preview=1[&step=<n>][&time=<t>]` skips the
+  prediction lock and animations; the page exposes `window.__chalk = { ready, errors, metrics, lessonId }`
+  and sets `ready = true` after the first rendered frame.
 - Dev: `pnpm dev:viewer` proxies `/ws` and `/api` to `CHALK_PORT` (4747). The dev page bundles
   `/examples/*.json` (`?example=<name>`).
 - Report every student event: `lesson_opened`, `section_view`, `prediction`, `param_change` (debounced),
@@ -369,11 +376,22 @@ the server so that errors come back as `ValidationIssue`s.
 |---|---|---|---|
 | `list_templates` | `{ kind?, id? }` | index `{id, kind, title, description, tags, keyParams}[]`, or the full `Template` | ✅ |
 | `validate_lesson` | `{ lesson }` | `{ ok, issues }` | ✅ |
-| `preview_visual` | `{ lesson, time?, step? }` | screenshot (image content) + `{ consoleErrors, metrics }` | stub → Phase 2 (Playwright) |
-| `show_lesson` | `{ lesson }` | `{ ok, lessonId, url, warnings }` | validates + stores; HTTP/WS/browser in Phase 2 |
-| `trace_code` | `TraceCodeInput` | `Trace` | stub → Phase 2 wires `tracer.py` |
-| `verify_math` | `VerifyMathInput` | `VerifyMathResult` | stub → Phase 2 wires `sympy_check.py` |
+| `preview_visual` | `{ lesson, time?, step? }` | `{ ok, ready, consoleErrors, pageErrors, metrics, warnings }` + PNG image content | ✅ playwright-core (optional dep) |
+| `show_lesson` | `{ lesson }` | `{ ok, lessonId, url, openedBrowser, liveViewers, warnings }` | ✅ |
+| `trace_code` | `TraceCodeInput` | `Trace` | ✅ runs `python3 -I tracer.py`, 5 s hard kill, output validated against `Trace` |
+| `verify_math` | `VerifyMathInput` | `VerifyMathResult` | ✅ persistent `sympy_check.py --serve` worker |
 | `get_student_activity` | `{ lessonId }` | `StudentActivity` | ✅ (in-memory store) |
+
+Python resolution: `$CHALK_PYTHON`, else `python3`/`python` with SymPy importable, else
+`uv run --no-project --with sympy python`. The tracer needs no third-party packages and runs with `python3`.
+
+CLI: `chalk-mcp` (stdio server), `chalk-mcp install-skill [claude|codex|agents] [--global] [--dir p]`,
+`chalk-mcp skill-path`, `--help`, `--version`.
+
+Packaging: `pnpm bundle` builds `packages/mcp-server/bundle/` with esbuild (workspace `@chalk/*` packages
+inlined; `@modelcontextprotocol/sdk`, `zod`, `ws` external; `playwright-core` optional) and copies
+`viewer/`, `python/`, `examples/`, `skill/` and the READMEs next to it. Asset lookup works from `dist/`
+(monorepo) and `bundle/`, `bundle/chunks/` (package) via `findAssetDir`.
 
 Resources: `chalk://schema` (Lesson JSON Schema), `chalk://glossary` (`glossary.json`), and
 `chalk://examples/{name}` (files in `/examples`, which are listable).
