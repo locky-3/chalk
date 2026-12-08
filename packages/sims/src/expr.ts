@@ -1,4 +1,4 @@
-import { create, all, type MathNode, type EvalFunction } from "mathjs";
+import { create, all, type MathNode, type EvalFunction, type FunctionNode, type ConstantNode, type SymbolNode } from "mathjs";
 
 /**
  * Safe expression layer. Expressions are parsed with mathjs and checked against a whitelist of
@@ -37,6 +37,19 @@ export interface CompiledExpr {
   evaluate(scope: Record<string, number>): number;
 }
 
+type NumericScope = Record<string, number>;
+type Helpers = Record<string, (...args: never[]) => number>;
+
+interface CallSpec {
+  arity: number;
+  literals: ReadonlyMap<number, ReadonlySet<string>>;
+}
+
+interface ScopedExpr extends CompiledExpr {
+  readonly calls: Array<{ name: string; args: ReadonlyMap<number, string> }>;
+  evaluate(scope: NumericScope, helpers?: Helpers): number;
+}
+
 export type ParseResult = { ok: true; expr: CompiledExpr } | { ok: false; error: ExprError };
 
 /**
@@ -45,9 +58,17 @@ export type ParseResult = { ok: true; expr: CompiledExpr } | { ok: false; error:
  *                symbol check (only node/function whitelists apply) — use for introspection only.
  */
 export function parseExpr(source: string | number, allowed: ReadonlySet<string> | null): ParseResult {
+  return parseScopedExpr(source, allowed);
+}
+
+export function parseScopedExpr(
+  source: string | number,
+  allowed: ReadonlySet<string> | null,
+  calls?: ReadonlyMap<string, CallSpec>,
+): { ok: true; expr: ScopedExpr } | { ok: false; error: ExprError } {
   if (typeof source === "number") {
     const v = source;
-    return { ok: true, expr: { source: String(v), symbols: [], evaluate: () => v } };
+    return { ok: true, expr: { source: String(v), symbols: [], calls: [], evaluate: () => v } };
   }
   let node: MathNode;
   try {
@@ -56,6 +77,8 @@ export function parseExpr(source: string | number, allowed: ReadonlySet<string> 
     return { ok: false, error: { message: `Cannot parse "${source}": ${(e as Error).message}` } };
   }
   const symbols = new Set<string>();
+  const literals = new Map<MathNode, string>();
+  const customCalls: ScopedExpr["calls"] = [];
   let problem: string | null = null;
   node.traverse((n: MathNode, path: string, parent: MathNode | null) => {
     if (problem) return;
@@ -67,12 +90,33 @@ export function parseExpr(source: string | number, allowed: ReadonlySet<string> 
       const fn = (n as unknown as { fn: string }).fn;
       if (!ALLOWED_OPERATORS.has(fn)) problem = `Operator "${fn}" is not allowed`;
     } else if (n.type === "FunctionNode") {
-      const fnNode = (n as unknown as { fn: MathNode }).fn;
-      const name = fnNode.type === "SymbolNode" ? (fnNode as unknown as { name: string }).name : null;
-      if (!name || !ALLOWED_FUNCTIONS.has(name)) problem = `Function "${name ?? "?"}" is not allowed`;
+      const call = n as FunctionNode;
+      const name = call.fn.type === "SymbolNode" ? (call.fn as SymbolNode).name : "";
+      const spec = calls?.get(name);
+      if (spec) {
+        if (call.args.length !== spec.arity) {
+          problem = `Function "${name}" requires ${spec.arity} arguments`;
+          return;
+        }
+        const args = new Map<number, string>();
+        customCalls.push({ name, args });
+        for (const [i, allowedLiterals] of spec.literals) {
+          const arg = call.args[i]!;
+          const value = arg.type === "SymbolNode" ? (arg as SymbolNode).name
+            : arg.type === "ConstantNode" ? (arg as ConstantNode).value : undefined;
+          if (typeof value !== "string" || !allowedLiterals.has(value)) {
+            problem = `Argument ${i + 1} of "${name}" must be one of: ${[...allowedLiterals].join(", ")}`;
+            return;
+          }
+          literals.set(arg, value);
+          args.set(i, value);
+        }
+      } else if (!ALLOWED_FUNCTIONS.has(name)) {
+        problem = `Function "${name || "?"}" is not allowed`;
+      }
     } else if (n.type === "SymbolNode") {
-      if (parent?.type === "FunctionNode" && path === "fn") return;
-      const name = (n as unknown as { name: string }).name;
+      if ((parent?.type === "FunctionNode" && path === "fn") || literals.has(n)) return;
+      const name = (n as SymbolNode).name;
       if (CONSTANTS.has(name)) return;
       if (allowed && !allowed.has(name)) problem = `Unknown symbol "${name}"`;
       symbols.add(name);
@@ -81,6 +125,7 @@ export function parseExpr(source: string | number, allowed: ReadonlySet<string> 
   if (problem) return { ok: false, error: { message: `${problem} in "${source}"` } };
   let compiled: EvalFunction;
   try {
+    if (literals.size) node = node.transform((n) => literals.has(n) ? new math.ConstantNode(literals.get(n)!) : n);
     compiled = node.compile();
   } catch (e) {
     return { ok: false, error: { message: `Cannot compile "${source}": ${(e as Error).message}` } };
@@ -90,10 +135,11 @@ export function parseExpr(source: string | number, allowed: ReadonlySet<string> 
     expr: {
       source,
       symbols: [...symbols],
-      evaluate(scope) {
+      calls: customCalls,
+      evaluate(scope, helpers) {
         let v: unknown;
         try {
-          v = compiled.evaluate({ ...scope });
+          v = compiled.evaluate(helpers || Object.getPrototypeOf(scope) === null ? { ...scope, ...helpers } : scope);
         } catch {
           return Number.NaN;
         }
