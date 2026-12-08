@@ -164,7 +164,7 @@ export function NodeLinkSvg({ layout, current, activeIds, prefix, rects = false 
   const byId = new Map(layout.nodes.map((n) => [n.id, n]));
   const nodeW = rects ? Math.max(36, ...layout.nodes.map((n) => n.label.length * 6.6 + 14)) : 28;
   return (
-    <svg className="svg-struct" viewBox={`0 0 ${Math.max(layout.width, 60)} ${Math.max(layout.height, 60)}`} role="img" aria-label={prefix}>
+    <svg className="svg-struct" viewBox={`0 0 ${Math.max(layout.width, 60)} ${Math.max(layout.height, 60)}`} role="img" aria-label={prefix} style={{ width: "100%", maxWidth: Math.max(layout.width, 80) * 1.15 }}>
       {layout.edges.map((e) => {
         const a = byId.get(e.from)!;
         const b = byId.get(e.to)!;
