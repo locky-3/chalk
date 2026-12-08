@@ -69,7 +69,7 @@ describe("MCP server", () => {
     const port = new URL(r.url).port;
 
     const api = await fetch(`http://127.0.0.1:${port}/api/lessons/current`);
-    expect((await api.json()).id).toBe("projectile-range-45");
+    expect(((await api.json()) as { id: string }).id).toBe("projectile-range-45");
     const evilStatus = await new Promise<number>((resolve) =>
       request({ host: "127.0.0.1", port, path: "/api/lessons/current", headers: { host: "evil.example" } }, (res) => {
         res.resume();

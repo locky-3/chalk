@@ -31,6 +31,17 @@ describe("math geometry", () => {
     expect(parseExpr("slope(squareCurve,3)", new Set(["squareCurve"])).ok).toBe(false);
   });
 
+  it("lets derived entries use earlier derived entries (like ode) but not later ones", () => {
+    const visual: MathVisual = {
+      ...empty, params: { a: 2 }, derived: { sq: "a^2", plusOne: "sq + 1" },
+      primitives: [{ id: "f", type: "function", expr: "plusOne*x" }],
+    };
+    expect(mathStaticEngine.validate(visual)).toEqual([]);
+    expect(mathRuntimeEngine.create(visual).sample(0).values.plusOne).toBe(5);
+    const forward: MathVisual = { ...visual, derived: { plusOne: "sq + 1", sq: "a^2" } };
+    expect(mathStaticEngine.validate(forward).map((i) => i.code)).toContain("expr");
+  });
+
   it("rejects cyclic helpers, invalid function references and out-of-scope variables", () => {
     const issues = mathStaticEngine.validate({
       ...empty, derived: { loop: "slope(curve, 3)", bad: "integral(noSuchFunction, 0, 1)" },

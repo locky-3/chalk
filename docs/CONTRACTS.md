@@ -182,7 +182,7 @@ rejects anything outside the whitelist:
 | `ode.scene.*` | the above, plus metric names |
 | `world.forces[].fx/fy`, `world.scene.*` | `t`, params, derived, `<body>_x _y _vx _vy _angle _omega` |
 | `math.primitives[]` | params, derived, plus the primitive's variable (`x` for `function`, `t` for `parametric`, `x,y` for `implicit`/`vectorField`/`surface3d`) |
-| `math.derived` | params and the helpers below |
+| `math.derived` | params, derived entries declared **earlier**, and the helpers below |
 
 - `slope(f, x)` estimates the derivative at `x` by a centered difference.
 - `integral(f, a, b)` computes the signed integral by adaptive Simpson quadrature.

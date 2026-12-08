@@ -56,12 +56,14 @@ function planDerived(
     ["integral", { arity: 3, literals: fn }],
     ["riemann", { arity: 5, literals: new Map([...fn, [4, RIEMANN_RULES]]) }],
   ]);
-  const params = new Set(Object.keys(visual.params));
+  // Like ode: a derived entry may use params and derived entries declared before it.
+  const scope = new Set(Object.keys(visual.params));
   const parsed = new Map<string, ScopedExpression>();
   for (const [name, source] of Object.entries(visual.derived ?? {})) {
-    const result = parseScopedExpr(source, params, calls);
+    const result = parseScopedExpr(source, scope, calls);
     if (result.ok) parsed.set(name, result.expr);
     else issues.push(issue("expr", ["derived", name], result.error.message));
+    scope.add(name);
   }
   const plan: Array<[string, ScopedExpression]> = [];
   const visited = new Map<string, "visiting" | "done">();

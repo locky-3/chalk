@@ -157,3 +157,8 @@ Math helpers are injected only into derived expressions. Their curve dependencie
 ordered and cycles are rejected. The code runtime is hosted in a sandboxed iframe with a
 documented message protocol, and its source lint supplements the iframe sandbox and CSP.
 The code template uses Canvas2D and the SDK, so it can run with no library source.
+
+## 2026-12-08 [LEAD] math.derived may reference earlier derived entries
+When merging feat/sims, LEAD changed `math.derived` scoping to match `ode`: an entry may use params and the
+derived entries declared before it. Agents write `fa`, `fah`, then `(fah - fa)/h` naturally, and having the
+same rule for both kinds avoids surprising validation errors. Test: `math.test.ts`.
