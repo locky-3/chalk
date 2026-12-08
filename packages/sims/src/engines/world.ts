@@ -255,6 +255,7 @@ class WorldSimulation implements SimulationInstance<WorldFrame> {
             attach(collider);
           }
         }
+        body.recomputeMassPropertiesFromColliders();
         return { id: b.id, shape, body };
       });
       const byId = new Map(models.map((m) => [m.id, m.body]));

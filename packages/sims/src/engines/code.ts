@@ -41,8 +41,10 @@ const scriptData = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u0
 export function buildSandboxHtml(visual: CodeVisual, { locale, params, libSource = "" }: SandboxOptions): string {
   const issues = codeStaticEngine.validate(visual);
   if (issues.length) throw new Error(issues.map(({ message }) => message).join("\n"));
+  const overrides = Object.fromEntries(Object.entries(params ?? {}).filter(([name, value]) =>
+    Object.hasOwn(visual.params, name) && Number.isFinite(value)));
   const config = scriptData({
-    locale, params: { ...visual.params, ...params }, strings: visual.strings ?? {},
+    locale, params: { ...visual.params, ...overrides }, strings: visual.strings ?? {},
     metrics: visual.sanityMetrics.map((metric) => metric.name), protocol: CODE_SANDBOX_PROTOCOL,
   });
   return `<!doctype html>
