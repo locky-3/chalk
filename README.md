@@ -2,19 +2,7 @@
 
 **Turn any MCP-capable coding agent into a real teacher.**
 
-Ask *"Explain why projectile range is maximal at 45°"*. Instead of a wall of text, your agent builds an
-interactive lesson and Chalk opens it in your browser:
-
-1. **Intuition first:** a story or a question, never a formula.
-2. **Prediction:** you commit a guess before the simulation unlocks.
-3. **Live simulation** with sliders, computed by tested engines (ODE integrators, Rapier physics, Mafs plots,
-   real Python execution traces).
-4. **Step-by-step derivation** where every formula highlights the matching part of the visual.
-5. **Common misconceptions.**
-6. **A check question** whose answer is verified by **SymPy**, never by the model.
-
-English and Polish are first-class (*"Wytłumacz, dlaczego zasięg rzutu jest największy przy 45°"* gives a
-Polish lesson with decimal commas, `tg`, and Polish labels; an EN/PL toggle switches everything).
+Chalk defaults to concise explanations in chat. Ask explicitly for an interactive simulation to run a ready template, or for a full lesson to build a custom one. It does not open a browser automatically. English and Polish are supported.
 
 > **[Demo GIF placeholder: `docs/demo.gif`]**: the projectile lesson from prediction to verified answer.
 
@@ -89,17 +77,23 @@ node packages/mcp-server/bundle/cli.js install-skill claude
 
 ## Use it
 
-Just ask, in English or Polish:
+The skill chooses the amount of work from your request:
 
-- *"Explain why projectile range is maximal at 45°."*
-- *"Simulate a double pendulum."* / *"Zasymuluj wahadło podwójne."*
-- *"Show me what the derivative really is."* / *"Wytłumacz, czym jest całka oznaczona."*
-- *"Pokaż jak działa ten kod:"* followed by your quicksort
+| Request | Behavior |
+|---|---|
+| “Explain how RSA works” / “Wytłumacz RSA” | Brief chat explanation, normally 3–6 sentences, one example and at most one essential formula; no MCP calls or animation. |
+| “Explain in more detail” | A longer text explanation; no automatic lesson creation. |
+| “Show an interactive simulation of projectile motion” | Run a built-in template with `show_template`; look up its id once if unknown. No full template JSON is downloaded or rewritten. |
+| “Create a full lesson with an animation about RSA” | Custom lesson workflow; generating content, verifying new calculations and tracing code can take longer and cost more. |
+| “Open the simulation in my browser” | Explicit browser display request. |
 
-The agent calls `list_templates`, writes the lesson, verifies every number with `verify_math` (and traces
-code with `trace_code`), runs `validate_lesson`, and calls `show_lesson`, which opens
-`http://127.0.0.1:4747/?lesson=…`. Interact, then go back to the chat: the agent reads what you did with
-`get_student_activity` and adapts. A wrong prediction gets an explanation of that specific misconception.
+`/chalk` invokes the skill instructions; it does not force an animation. Ready templates cover projectile motion, pendulums, springs, inclines, collisions, RC circuits, waves, derivatives, Riemann sums, the unit circle and a particle example. RSA has no ready template. If a requested simulation has no match, the fast workflow gives a brief explanation instead; explicitly request a custom lesson to build one.
+
+**Where the animation appears:** `display: "auto"` embeds a view only if the host advertises MCP Apps support. Otherwise it returns a local URL without opening it. `display: "chat"` also suppresses browser opening; it cannot add inline support to a host. Only `display: "browser"` can automatically open the browser (unless `CHALK_NO_OPEN=1`). Inline rendering has not been verified end to end in Claude Desktop; hosts must allow the local frame origin.
+
+**Cost and speed:** ordinary explanations need no tools. Ready simulations reuse server-side lessons; `show_lesson` validates custom lessons internally, so a separate `validate_lesson` call is unnecessary. Activity is fetched only when relevant. The skill avoids repeating your prompt; it cannot remove input tokens already submitted or compress the host's conversation history. No measured credit-saving percentage is claimed.
+
+**Installation:** the MCP server and skill are separate. Adding the MCP does not install the skill. For Claude Code, run `node packages/mcp-server/bundle/cli.js install-skill claude --global` after building, then start a new session. For ordinary Claude chat, upload a ZIP containing the `skills/chalk` folder via Customize → Skills, enable it, and configure the MCP separately. Updating the ZIP alone does not update the MCP. An installed skill alone does not guarantee tool access or inline rendering.
 
 ### MCP tools
 
@@ -108,7 +102,8 @@ code with `trace_code`), runs `validate_lesson`, and calls `show_lesson`, which 
 | `list_templates` | few-shot templates per visual kind (projectile, pendulum, springs, collisions, RC, waves, tangent, Riemann, unit circle, …) |
 | `validate_lesson` | Zod schema + semantic checks (highlight ids exist, params in range, expressions parse, no orphan math, primary-locale text) |
 | `preview_visual` | headless Chromium render → screenshot, console errors and reported metrics |
-| `show_lesson` | validate, store, push to the viewer over WebSocket, open the browser; returns `url` and `lessonId` |
+| `show_template` | run a built-in lesson by id without sending full JSON |
+| `show_lesson` | validate and display a custom lesson; return URL and lesson id; browser only on explicit request |
 | `trace_code` | runs Python in a restricted sandbox (3 s, 2000 steps, whitelisted imports) and returns the real trace |
 | `verify_math` | SymPy: `equivalent`, `solve`, `simplify`, `numeric`; accepts `9,81` and `9.81`, `tg` and `tan` |
 | `get_student_activity` | predictions, slider changes, steps viewed and answers for a lesson |

@@ -36,8 +36,40 @@ describe("MCP server", () => {
   it("exposes every tool", async () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(
-      ["get_student_activity", "list_templates", "preview_visual", "show_lesson", "trace_code", "validate_lesson", "verify_math"].sort(),
+      ["show_template", "get_student_activity", "list_templates", "preview_visual", "show_lesson", "trace_code", "validate_lesson", "verify_math"].sort(),
     );
+  });
+
+  it("runs a template without sending lesson JSON and preserves the source", async () => {
+    const r = parse(await client.callTool({ name: "show_template", arguments: { id: "projectile", locale: "pl", display: "chat" } }));
+    expect(r.ok).toBe(true);
+    expect(r.openedBrowser).toBe(false);
+    expect(server.lessons.get(r.lessonId)?.locale).toBe("pl");
+    expect(projectileTemplate.lesson.locale).toBe("en");
+    const bad = await client.callTool({ name: "show_template", arguments: { id: "missing" } });
+    expect(bad.isError).toBe(true);
+  });
+
+  it("exposes an inline UI resource with the local frame origin", async () => {
+    const resource = await client.readResource({ uri: "ui://chalk/lesson" });
+    const item = resource.contents[0]!;
+    expect(item.mimeType).toBe("text/html;profile=mcp-app");
+    expect(item._meta).toMatchObject({ ui: { csp: { frameDomains: [new URL(server.viewer.url()).origin] } } });
+    expect((item as { text: string }).text).toContain("ui/initialize");
+  });
+
+  it("auto never opens a browser on clients without inline UI", async () => {
+    const r = parse(await client.callTool({ name: "show_template", arguments: { id: "projectile" } }));
+    expect(r.display).toBe("link");
+    expect(r.openedBrowser).toBe(false);
+  });
+
+  it("filters a compact template index by topic", async () => {
+    const r = parse(await client.callTool({ name: "list_templates", arguments: { query: "projectile" } }));
+    expect(r).toHaveLength(1);
+    expect(r[0].id).toBe("projectile");
+    expect(r[0].description).toBeUndefined();
+    expect(r[0].lesson).toBeUndefined();
   });
 
   it("lists templates and returns one in full", async () => {

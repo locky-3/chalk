@@ -64,6 +64,7 @@ export function runCli(argv: string[], version: string, out: (s: string) => void
         : join(base, target === "claude" ? ".claude" : ".agents", "skills", "chalk");
     mkdirSync(dest, { recursive: true });
     cpSync(join(skill, "SKILL.md"), join(dest, "SKILL.md"));
+    if (existsSync(join(skill, "FULL_LESSONS.md"))) cpSync(join(skill, "FULL_LESSONS.md"), join(dest, "FULL_LESSONS.md"));
     if (existsSync(join(skill, "AGENTS.md")) && target !== "claude") cpSync(join(skill, "AGENTS.md"), join(dest, "AGENTS.md"));
     out(`Installed the Chalk skill to ${dest}\n`);
     if (target !== "claude") out(`Tip: for AGENTS.md-based setups, append ${join(dest, "AGENTS.md")} to ~/.codex/AGENTS.md\n`);

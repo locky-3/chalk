@@ -2,19 +2,7 @@
 
 **Zamień dowolnego agenta programistycznego obsługującego MCP w prawdziwego nauczyciela.**
 
-Zapytaj: *„Wytłumacz, dlaczego zasięg rzutu jest największy przy 45°”*. Zamiast ściany tekstu agent
-przygotuje interaktywną lekcję, a Chalk otworzy ją w przeglądarce:
-
-1. **Najpierw intuicja:** historia albo pytanie, nigdy wzór na początek.
-2. **Przewidywanie:** zanim symulacja się odblokuje, musisz zgadnąć wynik.
-3. **Symulacja na żywo** z suwakami, liczona przez przetestowane silniki (całkowanie równań różniczkowych,
-   fizyka Rapier, wykresy Mafs, prawdziwe śledzenie wykonania kodu Pythona).
-4. **Wyprowadzenie krok po kroku:** każdy wzór podświetla odpowiedni element wizualizacji.
-5. **Częste błędy w rozumowaniu.**
-6. **Pytanie sprawdzające:** odpowiedź weryfikuje **SymPy**, nigdy model.
-
-Angielski i polski są pełnoprawne: polska lekcja używa przecinka dziesiętnego (`9,81`), zapisu `tg x`, `ctg x`
-i polskich etykiet, a przełącznik EN/PL zmienia cały interfejs i treść.
+Chalk domyślnie odpowiada krótkim wyjaśnieniem w czacie. Poproś wyraźnie o interaktywną symulację, aby uruchomić gotowy szablon, albo o pełną lekcję, aby przygotować własną. Przeglądarka nie otwiera się automatycznie. Obsługiwany jest polski i angielski.
 
 > **[Miejsce na GIF demo: `docs/demo.gif`]**: lekcja o rzucie ukośnym od przewidywania do sprawdzonej odpowiedzi.
 
@@ -88,18 +76,23 @@ node packages/mcp-server/bundle/cli.js install-skill claude
 
 ## Jak używać
 
-Po prostu zapytaj, po polsku albo po angielsku:
+Skill dobiera sposób działania do polecenia:
 
-- *„Wytłumacz, dlaczego zasięg rzutu jest największy przy 45°.”*
-- *„Zasymuluj wahadło podwójne.”*
-- *„Wytłumacz, czym jest pochodna”* / *„czym jest całka oznaczona”*.
-- *„Pokaż jak działa ten kod:”* i wklej swój quicksort.
+| Polecenie | Zachowanie |
+|---|---|
+| „Wytłumacz, jak działa RSA” | Krótkie wyjaśnienie w czacie: zwykle 3–6 zdań, jeden przykład i najwyżej jeden istotny wzór. Bez MCP i animacji. |
+| „Wytłumacz dokładniej” | Dłuższa odpowiedź tekstowa, bez automatycznego tworzenia lekcji. |
+| „Pokaż interaktywną symulację rzutu ukośnego” | Gotowy szablon przez `show_template`; najwyżej jedno wyszukanie identyfikatora. Bez pobierania i przepisywania całego JSON. |
+| „Zrób pełną lekcję z animacją o RSA” | Tworzenie własnej lekcji. Generowanie treści, sprawdzanie nowych obliczeń i śledzenie kodu może potrwać dłużej i kosztować więcej. |
+| „Otwórz symulację w przeglądarce” | Wyraźne polecenie użycia przeglądarki. |
 
-Agent wywołuje `list_templates`, pisze lekcję, sprawdza każdą liczbę przez `verify_math` (a kod śledzi
-przez `trace_code`), uruchamia `validate_lesson` i `show_lesson`, które otwiera
-`http://127.0.0.1:4747/?lesson=…`. Pobaw się lekcją i wróć do czatu: agent odczyta twoje działania przez
-`get_student_activity` i dostosuje wyjaśnienie. Błędne przewidywanie dostaje wyjaśnienie dokładnie tego
-błędu w rozumowaniu.
+`/chalk` uruchamia instrukcje skilla, ale nie wymusza animacji. Gotowe szablony obejmują rzut ukośny, wahadło, sprężyny, równię, zderzenia, obwód RC, fale, pochodną, sumy Riemanna, okrąg jednostkowy i przykład cząstki. RSA nie ma gotowego szablonu. Gdy brak pasującego szablonu symulacji, tryb szybki daje krótkie wyjaśnienie; aby zbudować własną wizualizację, poproś o pełną lub własną lekcję.
+
+**Gdzie pojawia się animacja:** `display: "auto"` osadza widok, jeśli klient zgłasza obsługę MCP Apps. W przeciwnym razie zwraca lokalny link bez otwierania okna. `display: "chat"` również nie otwiera przeglądarki, ale nie dodaje aplikacji obsługi osadzania. Tylko `display: "browser"` pozwala otworzyć przeglądarkę automatycznie (chyba że `CHALK_NO_OPEN=1`). Widok osadzony nie został sprawdzony od początku do końca w Claude Desktop; aplikacja musi zezwalać na lokalny adres ramki.
+
+**Koszt i czas:** zwykłe wyjaśnienia nie używają narzędzi. Gotowe symulacje korzystają z lekcji po stronie serwera. `show_lesson` sam waliduje własną lekcję, więc nie wymaga osobnego `validate_lesson`. Aktywność ucznia jest pobierana tylko wtedy, gdy jest potrzebna. Skill unika powtarzania pytania, ale nie usuwa tokenów już przesłanych ani historii rozmowy zarządzanej przez aplikację. Nie podajemy niezmierzonego procentu oszczędności kredytów.
+
+**Instalacja:** MCP i skill to osobne elementy. Dodanie MCP nie instaluje skilla. W Claude Code po zbudowaniu uruchom `node packages/mcp-server/bundle/cli.js install-skill claude --global`, a potem otwórz nową sesję. W zwykłym czacie Claude wgraj ZIP z folderem `skills/chalk` przez Customize → Skills i włącz skill; MCP skonfiguruj osobno. Samo podmienienie ZIP-a nie aktualizuje MCP. Zainstalowany skill nie gwarantuje dostępu do narzędzi ani widoku osadzonego.
 
 ### Narzędzia MCP
 
@@ -108,7 +101,8 @@ błędu w rozumowaniu.
 | `list_templates` | szablony lekcji dla każdego rodzaju wizualizacji (rzut, wahadło, sprężyny, zderzenia, obwód RC, fale, styczna, sumy Riemanna, okrąg jednostkowy, …) |
 | `validate_lesson` | schemat Zod + kontrole semantyczne (istnieją podświetlane elementy, parametry w zakresie suwaków, wyrażenia się parsują, każdy wzór coś podświetla, jest tekst w głównym języku) |
 | `preview_visual` | render w Chromium bez okna → zrzut ekranu, błędy konsoli i raportowane metryki |
-| `show_lesson` | walidacja, zapis, wysłanie lekcji do przeglądarki przez WebSocket, otwarcie przeglądarki; zwraca `url` i `lessonId` |
+| `show_template` | uruchomienie gotowej lekcji po id bez przesyłania całego JSON |
+| `show_lesson` | walidacja i pokazanie własnej lekcji; zwraca URL i id; przeglądarka tylko na prośbę |
 | `trace_code` | uruchamia Pythona w ograniczonej piaskownicy (3 s, 2000 kroków, dozwolone importy) i zwraca prawdziwy przebieg |
 | `verify_math` | SymPy: `equivalent`, `solve`, `simplify`, `numeric`; przyjmuje `9,81` i `9.81`, `tg` i `tan` |
 | `get_student_activity` | przewidywania, ruchy suwaków, obejrzane kroki i odpowiedzi ucznia |

@@ -61,7 +61,7 @@ export function createDefaultRegistry(): EngineRegistry {
 }
 
 function json(value: unknown, isError = false): CallToolResult {
-  return { content: [{ type: "text", text: JSON.stringify(value, null, 2) }], ...(isError ? { isError: true } : {}) };
+  return { content: [{ type: "text", text: JSON.stringify(value) }], ...(isError ? { isError: true } : {}) };
 }
 
 const LESSON_ARG = z
@@ -90,9 +90,9 @@ export function createChalkServer(options: ChalkServerOptions = {}): ChalkServer
     { name: SERVER_NAME, version: SERVER_VERSION },
     {
       instructions:
-        "Chalk turns explanations into interactive lessons (EN/PL). Workflow: list_templates -> compose a Lesson -> " +
-        "verify every number with verify_math (and trace_code for algorithms) -> validate_lesson -> preview_visual for `code` visuals -> " +
-        "show_lesson -> get_student_activity to adapt. Never compute numbers or traces yourself.",
+        "Answer explanation questions briefly in chat without tools. Only create a simulation when requested. " +
+        "prefer show_template with a template id and locale (no full lesson download). show_lesson validates internally; do not validate twice. " +
+        "Use verify_math for new computed claims, trace_code for new algorithms. Fetch activity only when needed.",
     },
   );
 
@@ -107,19 +107,20 @@ export function createChalkServer(options: ChalkServerOptions = {}): ChalkServer
         "Without `id`: a compact index. With `id`: the full template lesson to adapt.",
       inputSchema: {
         kind: z.enum(VISUAL_KINDS).optional().describe("Filter by visual kind"),
-        id: z.string().optional().describe("Return the full template with this id"),
+        id: z.string().optional().describe("Return the full template with this id (custom lessons only)"),
+        query: z.string().optional().describe("Filter index by topic or keyword"),
       },
       annotations: { readOnlyHint: true },
     },
-    async ({ kind, id }) => {
+    async ({ kind, id, query }) => {
       if (id) {
         const t = templates.find((x) => x.id === id);
         return t ? json(t) : json({ ok: false, error: `No template "${id}"`, ids: templates.map((x) => x.id) }, true);
       }
       return json(
         templates
-          .filter((t) => !kind || t.kind === kind)
-          .map(({ id: tid, kind: k, title, description, tags, keyParams }) => ({ id: tid, kind: k, title, description, tags, keyParams })),
+          .filter((t) => (!kind || t.kind === kind) && (!query || JSON.stringify([t.id, t.title, t.tags]).toLowerCase().includes(query.toLowerCase())))
+          .map(({ id: tid, kind: k, title, keyParams }) => ({ id: tid, kind: k, title, keyParams })),
       );
     },
   );
@@ -131,7 +132,7 @@ export function createChalkServer(options: ChalkServerOptions = {}): ChalkServer
       description:
         "Zod schema + semantic checks: highlight ids exist, params within slider ranges, expressions parse and only use " +
         "known symbols, every formula step highlights something (non-algorithm), primary-locale text everywhere. " +
-        "Always call before show_lesson and fix every error.",
+        "Optional diagnostic; show_lesson already validates internally.",
       inputSchema: { lesson: LESSON_ARG },
       annotations: { readOnlyHint: true },
     },
@@ -180,41 +181,71 @@ export function createChalkServer(options: ChalkServerOptions = {}): ChalkServer
     },
   );
 
-  mcp.registerTool(
-    "show_lesson",
-    {
-      title: "Show a lesson to the student",
-      description:
-        "Validate, store and push the lesson to the local viewer (opens the browser on first call). Returns { url, lessonId }. " +
-        "Re-sending a lesson with the same id hot-swaps it.",
-      inputSchema: { lesson: LESSON_ARG },
-    },
-    async ({ lesson }) => {
-      const result = validateLesson(lesson, registry);
-      if (!result.ok || !result.lesson) return json({ ok: false, issues: result.issues }, true);
-      lessons.put(result.lesson);
-      try {
-        await viewer.start();
-      } catch (e) {
-        return json({ ok: false, lessonId: result.lesson.id, error: `viewer server failed: ${(e as Error).message}` }, true);
-      }
-      viewer.broadcastLesson(result.lesson);
-      const url = viewer.url(result.lesson.id);
-      let opened = false;
-      if (!browserOpened && viewer.connectedClients() === 0 && options.openBrowser !== false) {
-        opened = openBrowser(url);
-        browserOpened = opened;
-      }
-      return json({
-        ok: true,
-        lessonId: result.lesson.id,
-        url,
-        openedBrowser: opened,
-        liveViewers: viewer.connectedClients(),
-        warnings: result.issues,
-      });
-    },
-  );
+  const uiUri = "ui://chalk/lesson";
+  const supportsUi = () => {
+    const caps = mcp.server.getClientCapabilities() as Record<string, any> | undefined;
+    return caps?.extensions?.["io.modelcontextprotocol/ui"]?.mimeTypes?.includes("text/html;profile=mcp-app") === true;
+  };
+  const present = async (lesson: unknown, display: "auto" | "chat" | "browser" = "auto"): Promise<CallToolResult> => {
+    const result = validateLesson(lesson, registry);
+    if (!result.ok || !result.lesson) return json({ ok: false, issues: result.issues }, true);
+    try { await viewer.start(); }
+    catch (e) { return json({ ok: false, error: `viewer server failed: ${(e as Error).message}` }, true); }
+    lessons.put(result.lesson);
+    viewer.broadcastLesson(result.lesson);
+    const url = viewer.url(result.lesson.id);
+    const inline = supportsUi() && display !== "browser";
+    let opened = false;
+    if (!inline && display === "browser" && !browserOpened && viewer.connectedClients() === 0 && options.openBrowser !== false) {
+      opened = openBrowser(url);
+      browserOpened = opened;
+    }
+    const data = { ok: true, lessonId: result.lesson.id, url, display: inline ? "chat" : "link",
+      openedBrowser: opened, liveViewers: viewer.connectedClients(), warnings: result.issues };
+    return { ...json(data), structuredContent: data };
+  };
+  mcp.registerTool("show_template", {
+    title: "Run a ready simulation",
+    description: "Fast default: run a built-in lesson by template id, without downloading or rewriting its JSON. Validates internally. Auto embeds when supported, otherwise returns a link without opening a browser.",
+    inputSchema: { id: z.string(), locale: z.enum(["en", "pl"]).default("en"),
+      display: z.enum(["auto", "chat", "browser"]).default("auto") },
+    _meta: { ui: { resourceUri: uiUri } },
+  }, async ({ id, locale, display }) => {
+    const template = templates.find(t => t.id === id);
+    if (!template) return json({ ok: false, error: "Unknown template", ids: templates.map(t => t.id) }, true);
+    return present({ ...structuredClone(template.lesson), locale }, display);
+  });
+  mcp.registerTool("show_lesson", {
+    title: "Show a custom lesson",
+    description: "Validate and display a custom lesson. Use show_template for built-in topics. No separate validate_lesson call needed.",
+    inputSchema: { lesson: LESSON_ARG, display: z.enum(["auto", "chat", "browser"]).default("auto") },
+    _meta: { ui: { resourceUri: uiUri } },
+  }, async ({ lesson, display }) => present(lesson, display));
+
+  mcp.registerResource("lesson-ui", uiUri, { mimeType: "text/html;profile=mcp-app" }, async uri => {
+    await viewer.start();
+    const origin = new URL(viewer.url()).origin;
+    return { contents: [{ uri: uri.href, mimeType: "text/html;profile=mcp-app",
+      _meta: { ui: { csp: { frameDomains: [origin] } } },
+      text: `<!doctype html><html><body style="margin:0"><p id="status">Chalk</p><iframe title="Chalk lesson" style="width:100%;height:650px;border:0" id="lesson"></iframe><script>
+const send = message => parent.postMessage({jsonrpc:"2.0",...message},"*");
+addEventListener("message", event => {
+ if(event.source !== parent) return;
+ const m = event.data;
+ if(m.id === 1 && m.result) send({method:"ui/notifications/initialized"});
+ if(m.method === "ui/notifications/tool-result") {
+  const data = m.params.structuredContent;
+  if(data && data.ok && typeof data.url === "string" && new URL(data.url).origin === ${JSON.stringify(origin)}) {
+   document.getElementById("lesson").src = data.url;
+   document.getElementById("status").hidden = true;
+   send({method:"ui/notifications/size-changed",params:{height:660}});
+  }
+ }
+ if(m.method === "ui/resource-teardown") send({id:m.id,result:{}});
+});
+send({id:1,method:"ui/initialize",params:{protocolVersion:"2026-01-26",appInfo:{name:"Chalk",version:"0.1.0"},appCapabilities:{availableDisplayModes:["inline"]}}});
+</script></body></html>` }] };
+  });
 
   mcp.registerTool(
     "trace_code",
@@ -249,8 +280,8 @@ export function createChalkServer(options: ChalkServerOptions = {}): ChalkServer
     {
       title: "Verify math with SymPy",
       description:
-        "Never compute in your head. kind=equivalent|solve|simplify|numeric. Accepts `9,81` and `9.81`, `tg`/`tan`. " +
-        "Use it for every number and identity in a lesson, and to set check.expected.",
+        "kind=equivalent|solve|simplify|numeric. Accepts decimal commas and tg/tan. " +
+        "Use for newly computed claims; do not recheck unchanged templates.",
       inputSchema: VerifyMathInput.shape,
       annotations: { readOnlyHint: true },
     },
