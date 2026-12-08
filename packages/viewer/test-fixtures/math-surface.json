@@ -1,0 +1,90 @@
+{
+  "id": "math-surface",
+  "schemaVersion": 1,
+  "locale": "en",
+  "title": {
+    "en": "A saddle surface",
+    "pl": "Powierzchnia siodłowa"
+  },
+  "subject": "math",
+  "level": "university",
+  "hook": {
+    "en": "Where is the pass between two peaks?",
+    "pl": "Gdzie jest przełęcz między dwoma szczytami?"
+  },
+  "visual": {
+    "kind": "math",
+    "dimension": "3d",
+    "viewport": {
+      "xMin": -2,
+      "xMax": 2,
+      "yMin": -2,
+      "yMax": 2,
+      "zMin": -4,
+      "zMax": 4
+    },
+    "params": {
+      "k": 1
+    },
+    "controls": [
+      {
+        "param": "k",
+        "label": {
+          "en": "Steepness $k$",
+          "pl": "Stromość $k$"
+        },
+        "min": 0.2,
+        "max": 2,
+        "step": 0.1
+      }
+    ],
+    "primitives": [
+      {
+        "id": "s",
+        "type": "surface3d",
+        "expr": "k*(x^2 - y^2)",
+        "x": [
+          -2,
+          2
+        ],
+        "y": [
+          -2,
+          2
+        ],
+        "label": {
+          "en": "$z=k(x^2-y^2)$",
+          "pl": "$z=k(x^2-y^2)$"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "text": {
+        "en": "Rotate the surface and find the saddle.",
+        "pl": "Obróć powierzchnię i znajdź siodło."
+      },
+      "highlight": [
+        "s"
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "en": "A zero gradient does not always mean a maximum or minimum.",
+      "pl": "Zerowy gradient nie zawsze oznacza maksimum lub minimum."
+    }
+  ],
+  "check": {
+    "question": {
+      "en": "Value of $z$ at the origin?",
+      "pl": "Wartość $z$ w początku układu?"
+    },
+    "answerType": "number",
+    "expected": "0"
+  },
+  "summary": {
+    "en": "At a saddle point the surface curves up in one direction and down in another.",
+    "pl": "W punkcie siodłowym powierzchnia wygina się w górę w jednym kierunku i w dół w drugim."
+  }
+}

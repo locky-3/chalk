@@ -8,6 +8,8 @@ export const CODE_SANDBOX_PROTOCOL = {
   step: "step",
   report: "report",
   ready: "ready",
+  /** Uncaught errors and unhandled rejections inside the sandbox: `{ message }`. */
+  error: "error",
 } as const;
 
 const NETWORK_OR_EXECUTION = /\b(?:fetch|XMLHttpRequest|WebSocket|importScripts|eval)\b|\bFunction\s*\(|\bdocument\s*\.\s*cookie\b/;
@@ -105,6 +107,8 @@ export function buildSandboxHtml(visual: CodeVisual, { locale, params, libSource
     script.textContent = source;
     document.body.append(script);
   };
+  addEventListener("error", (event) => send(protocol.error, { message: String(event.message || event.error || "error") }));
+  addEventListener("unhandledrejection", (event) => send(protocol.error, { message: String(event.reason?.message ?? event.reason) }));
   install(${scriptData(libSource)});
   install(${scriptData(visual.source)});
   send(protocol.ready);

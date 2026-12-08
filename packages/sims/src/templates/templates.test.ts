@@ -131,7 +131,7 @@ it("the bead's sandbox reports 4 J and four times that when speed doubles", () =
   };
   runInNewContext(html.match(/<script>([\s\S]*)<\/script>/)![1]!, {
     window, parent, document,
-    addEventListener: (_type: string, callback: typeof onMessage) => { onMessage = callback; },
+    addEventListener: (type: string, callback: typeof onMessage) => { if (type === "message") onMessage = callback; },
   });
   const send = (type: string, fields: object) => onMessage({ source: parent, data: { source: "chalk", type, ...fields } });
   send("step", { index: 1, visualState: { time: 1 } });

@@ -1,0 +1,176 @@
+{
+  "id": "world-bounce",
+  "schemaVersion": 1,
+  "locale": "en",
+  "title": {
+    "en": "A bouncing ball",
+    "pl": "Odbijająca się piłka"
+  },
+  "subject": "physics",
+  "level": "basic",
+  "hook": {
+    "en": "Why does a ball never bounce back as high as it fell?",
+    "pl": "Dlaczego piłka nigdy nie odbija się tak wysoko, jak spadła?"
+  },
+  "prediction": {
+    "question": {
+      "en": "How high does it come back with restitution 0.5?",
+      "pl": "Jak wysoko wraca przy restytucji 0,5?"
+    },
+    "options": [
+      {
+        "en": "The same height",
+        "pl": "Tak samo wysoko"
+      },
+      {
+        "en": "A quarter",
+        "pl": "Ćwierć"
+      },
+      {
+        "en": "Half",
+        "pl": "Połowę"
+      }
+    ],
+    "correctOption": 1
+  },
+  "visual": {
+    "kind": "world",
+    "gravity": {
+      "x": 0,
+      "y": -9.81
+    },
+    "bodies": [
+      {
+        "id": "ground",
+        "type": "fixed",
+        "shape": {
+          "type": "box",
+          "width": 12,
+          "height": 1
+        },
+        "x": 4,
+        "y": -0.5,
+        "restitution": 1,
+        "label": {
+          "en": "ground",
+          "pl": "podłoże"
+        }
+      },
+      {
+        "id": "ball",
+        "type": "dynamic",
+        "shape": {
+          "type": "ball",
+          "r": 0.4
+        },
+        "x": 1,
+        "y": 5,
+        "vx": 1.2,
+        "restitution": "e",
+        "label": {
+          "en": "ball",
+          "pl": "piłka"
+        },
+        "color": "accent"
+      }
+    ],
+    "params": {
+      "e": 0.7
+    },
+    "controls": [
+      {
+        "param": "e",
+        "label": {
+          "en": "Restitution $e$",
+          "pl": "Restytucja $e$"
+        },
+        "min": 0.1,
+        "max": 0.95,
+        "step": 0.05
+      }
+    ],
+    "tMax": 5,
+    "metrics": [],
+    "scene": {
+      "viewport": {
+        "xMin": -1,
+        "xMax": 9,
+        "yMin": -1,
+        "yMax": 7
+      },
+      "grid": true,
+      "axes": {
+        "x": {
+          "label": {
+            "en": "distance",
+            "pl": "odległość"
+          },
+          "unit": "m"
+        },
+        "y": {
+          "label": {
+            "en": "height",
+            "pl": "wysokość"
+          },
+          "unit": "m"
+        }
+      },
+      "primitives": [
+        {
+          "id": "trail",
+          "type": "trail",
+          "x": "ball_x",
+          "y": "ball_y",
+          "color": "secondary"
+        },
+        {
+          "id": "hlabel",
+          "type": "label",
+          "x": "ball_x + 0.2",
+          "y": "ball_y + 0.8",
+          "value": "ball_y",
+          "unit": "m",
+          "digits": 2
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "text": {
+        "en": "Watch the ball hit the ground.",
+        "pl": "Zobacz, jak piłka uderza o ziemię."
+      },
+      "highlight": [
+        "ball"
+      ]
+    },
+    {
+      "text": {
+        "en": "The ground stays put.",
+        "pl": "Podłoże się nie rusza."
+      },
+      "highlight": [
+        "ground"
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "en": "Energy is lost in every bounce.",
+      "pl": "Energia jest tracona przy każdym odbiciu."
+    }
+  ],
+  "check": {
+    "question": {
+      "en": "Which fraction of speed remains after a bounce with $e=0.5$?",
+      "pl": "Jaka część prędkości zostaje po odbiciu przy $e=0,5$?"
+    },
+    "answerType": "number",
+    "expected": "0.5"
+  },
+  "summary": {
+    "en": "Speed after the bounce is $e$ times the speed before.",
+    "pl": "Prędkość po odbiciu to $e$ razy prędkość przed."
+  }
+}

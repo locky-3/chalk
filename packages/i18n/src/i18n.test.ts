@@ -24,6 +24,10 @@ describe("dictionaries", () => {
     for (const key of Object.keys(en)) expect(pl[key as keyof typeof en], key).toBeTruthy();
     expect(Object.keys(pl).sort()).toEqual(Object.keys(en).sort());
   });
+  it("uses the same placeholders in both languages", () => {
+    const ph = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
+    for (const key of Object.keys(en) as Array<keyof typeof en>) expect(ph(pl[key]), key).toBe(ph(en[key]));
+  });
   it("interpolates placeholders", () => {
     expect(t("en", "steps.counter", { current: 2, total: 5 })).toBe("Step 2 of 5");
     expect(t("pl", "steps.counter", { current: 2, total: 5 })).toBe("Krok 2 z 5");

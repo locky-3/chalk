@@ -1,0 +1,110 @@
+{
+  "id": "code-p5-spring",
+  "schemaVersion": 1,
+  "locale": "en",
+  "title": {
+    "en": "A mass on a spring (p5 sketch)",
+    "pl": "Masa na sprężynie (szkic p5)"
+  },
+  "subject": "physics",
+  "level": "extended",
+  "hook": {
+    "en": "Why does a spring keep oscillating at the same pace?",
+    "pl": "Dlaczego sprężyna drga cały czas w tym samym tempie?"
+  },
+  "visual": {
+    "kind": "code",
+    "library": "p5",
+    "source": "\nconst trail = [];\nlet t = 0, e0 = 0;\nfunction setup() { createCanvas(windowWidth, windowHeight); noStroke(); }\nfunction draw() {\n  background(255, 255, 255, 0); clear();\n  const k = chalk.param('k'), m = 1, A = chalk.param('amp');\n  t += deltaTime / 1000;\n  const x = A * Math.cos(Math.sqrt(k / m) * t);\n  const v = -A * Math.sqrt(k / m) * Math.sin(Math.sqrt(k / m) * t);\n  const energy = 0.5 * m * v * v + 0.5 * k * x * x;\n  chalk.report('energy', energy);\n  const cx = width / 2, cy = height / 2, s = Math.min(width, height) / 2.6;\n  stroke(130); strokeWeight(3); line(width * 0.1, cy, cx + x * s / A * 0.9, cy);\n  noStroke(); fill(highlighted('mass') ? '#e08c00' : '#3b5bdb'); circle(cx + x * s / A * 0.9, cy, 44);\n  fill(120); textSize(14); textAlign(CENTER); text(chalk.t('label') + ' ' + chalk.format(x, 2) + ' m', cx, cy + 70);\n}\nlet hl = [];\nchalk.onHighlight((ids) => { hl = ids; });\nfunction highlighted(id) { return hl.indexOf(id) >= 0; }\nfunction windowResized() { resizeCanvas(windowWidth, windowHeight); }\n",
+    "equations": [
+      {
+        "latex": "x(t)=A\\cos(\\sqrt{k/m}\\,t)",
+        "description": {
+          "en": "Position of the mass",
+          "pl": "Położenie masy"
+        }
+      },
+      {
+        "latex": "E=\\tfrac12 m v^2+\\tfrac12 k x^2"
+      }
+    ],
+    "sanityMetrics": [
+      {
+        "name": "energy",
+        "label": {
+          "en": "Total energy",
+          "pl": "Energia całkowita"
+        },
+        "unit": "J",
+        "conserved": true
+      }
+    ],
+    "params": {
+      "k": 4,
+      "amp": 1
+    },
+    "controls": [
+      {
+        "param": "k",
+        "label": {
+          "en": "Stiffness $k$",
+          "pl": "Sztywność $k$"
+        },
+        "min": 1,
+        "max": 16,
+        "step": 0.5,
+        "unit": "N/m"
+      },
+      {
+        "param": "amp",
+        "label": {
+          "en": "Amplitude $A$",
+          "pl": "Amplituda $A$"
+        },
+        "min": 0.5,
+        "max": 2,
+        "step": 0.1,
+        "unit": "m"
+      }
+    ],
+    "strings": {
+      "label": {
+        "en": "x =",
+        "pl": "x ="
+      }
+    },
+    "elementIds": [
+      "mass"
+    ]
+  },
+  "steps": [
+    {
+      "text": {
+        "en": "The mass swings around the rest position.",
+        "pl": "Masa waha się wokół położenia równowagi."
+      },
+      "highlight": [
+        "mass"
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "en": "A stiffer spring does not change the amplitude.",
+      "pl": "Sztywniejsza sprężyna nie zmienia amplitudy."
+    }
+  ],
+  "check": {
+    "question": {
+      "en": "Angular frequency for $k=4$, $m=1$?",
+      "pl": "Częstość kołowa dla $k=4$, $m=1$?"
+    },
+    "answerType": "number",
+    "expected": "2",
+    "unit": "rad/s"
+  },
+  "summary": {
+    "en": "$\\omega=\\sqrt{k/m}$: stiffer spring, faster oscillation.",
+    "pl": "$\\omega=\\sqrt{k/m}$: sztywniejsza sprężyna, szybsze drgania."
+  }
+}

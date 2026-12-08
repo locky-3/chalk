@@ -32,7 +32,7 @@ describe("code sandbox", () => {
     const context = {
       window: {} as { chalk?: { format(n: number): string; t(key: string): string } },
       parent,
-      addEventListener: (_type: string, callback: typeof onMessage) => { onMessage = callback; },
+      addEventListener: (type: string, callback: typeof onMessage) => { if (type === "message") onMessage = callback; },
       document: { createElement: () => ({}), body: { append: ({ textContent }: { textContent: string }) => {
         scripts.push(textContent);
         runInNewContext(textContent, { chalk: context.window.chalk });
