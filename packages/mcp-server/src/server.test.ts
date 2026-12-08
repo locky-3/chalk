@@ -118,6 +118,15 @@ describe("MCP server", () => {
     ]);
   }, 60_000);
 
+  it("traces real Python code and blocks escapes", async () => {
+    const t = parse(await client.callTool({ name: "trace_code", arguments: { code: "a = [3, 1, 2]\na.sort()\nprint(a)\n" } }));
+    expect(t.version).toBe(1);
+    expect(t.stdout).toBe("[1, 2, 3]\n");
+    expect(t.steps.length).toBeGreaterThan(2);
+    const bad = parse(await client.callTool({ name: "trace_code", arguments: { code: "import os\nos.system('echo hi')\n" } }));
+    expect(bad.error?.type).toBeTruthy();
+  }, 30_000);
+
   it("serves schema, glossary and examples resources", async () => {
     const schema = await client.readResource({ uri: "chalk://schema" });
     expect(String((schema.contents[0] as { text: string }).text)).toContain("LocalizedText");

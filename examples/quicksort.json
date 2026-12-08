@@ -1,0 +1,4060 @@
+{
+  "id": "quicksort",
+  "schemaVersion": 1,
+  "locale": "en",
+  "title": {
+    "en": "How quicksort sorts by splitting",
+    "pl": "Jak quicksort sortuje przez dzielenie"
+  },
+  "subject": "cs",
+  "level": "extended",
+  "hook": {
+    "en": "You have a pile of exam papers to sort by score. Instead of comparing every pair, pick one paper and make two piles: lower scores to the left, higher to the right. That paper is now exactly where it belongs. What do you do with the two piles?",
+    "pl": "Masz stos prac klasowych do posortowania według wyniku. Zamiast porównywać każdą parę, wybierz jedną pracę i zrób dwa stosy: niższe wyniki na lewo, wyższe na prawo. Ta praca leży już dokładnie na swoim miejscu. Co robisz z dwoma stosami?"
+  },
+  "prediction": {
+    "question": {
+      "en": "The first partition of `[5, 2, 8, 1, 9, 3]` uses the last element, 3, as the pivot. At which index does 3 end up?",
+      "pl": "Pierwszy podział tablicy `[5, 2, 8, 1, 9, 3]` używa ostatniego elementu, 3, jako elementu osiowego. Pod którym indeksem wyląduje 3?"
+    },
+    "options": [
+      {
+        "en": "index 0",
+        "pl": "indeks 0"
+      },
+      {
+        "en": "index 2",
+        "pl": "indeks 2"
+      },
+      {
+        "en": "index 5 (it stays)",
+        "pl": "indeks 5 (zostaje)"
+      }
+    ],
+    "correctOption": 1,
+    "reveal": {
+      "en": "Two values (2 and 1) are smaller than 3, so 3 lands at index 2: its final position in the sorted array.",
+      "pl": "Dwie wartości (2 i 1) są mniejsze od 3, więc 3 trafia pod indeks 2: na swoje ostateczne miejsce w posortowanej tablicy."
+    }
+  },
+  "visual": {
+    "kind": "algorithm",
+    "language": "python",
+    "code": "def partition(a, lo, hi):\n    pivot = a[hi]\n    i = lo\n    for j in range(lo, hi):\n        if a[j] <= pivot:\n            a[i], a[j] = a[j], a[i]\n            i += 1\n    a[i], a[hi] = a[hi], a[i]\n    return i\n\ndef quicksort(a, lo, hi):\n    if lo >= hi:\n        return\n    p = partition(a, lo, hi)\n    quicksort(a, lo, p - 1)\n    quicksort(a, p + 1, hi)\n\na = [5, 2, 8, 1, 9, 3]\nquicksort(a, 0, len(a) - 1)\nprint(a)\n",
+    "trace": {
+      "version": 1,
+      "language": "python",
+      "code": "def partition(a, lo, hi):\n    pivot = a[hi]\n    i = lo\n    for j in range(lo, hi):\n        if a[j] <= pivot:\n            a[i], a[j] = a[j], a[i]\n            i += 1\n    a[i], a[hi] = a[hi], a[i]\n    return i\n\ndef quicksort(a, lo, hi):\n    if lo >= hi:\n        return\n    p = partition(a, lo, hi)\n    quicksort(a, lo, p - 1)\n    quicksort(a, p + 1, hi)\n\na = [5, 2, 8, 1, 9, 3]\nquicksort(a, 0, len(a) - 1)\nprint(a)\n",
+      "steps": [
+        {
+          "i": 0,
+          "event": "call",
+          "line": 1,
+          "frameId": 0,
+          "func": "<module>",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 1,
+              "args": {}
+            }
+          ],
+          "locals": {}
+        },
+        {
+          "i": 1,
+          "event": "line",
+          "line": 1,
+          "frameId": 0,
+          "func": "<module>",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 1
+            }
+          ],
+          "locals": {}
+        },
+        {
+          "i": 2,
+          "event": "line",
+          "line": 11,
+          "frameId": 0,
+          "func": "<module>",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 11
+            }
+          ],
+          "locals": {
+            "partition": {
+              "$repr": "<function partition>"
+            }
+          }
+        },
+        {
+          "i": 3,
+          "event": "line",
+          "line": 18,
+          "frameId": 0,
+          "func": "<module>",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 18
+            }
+          ],
+          "locals": {
+            "partition": {
+              "$repr": "<function partition>"
+            },
+            "quicksort": {
+              "$repr": "<function quicksort>"
+            }
+          }
+        },
+        {
+          "i": 4,
+          "event": "line",
+          "line": 19,
+          "frameId": 0,
+          "func": "<module>",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            }
+          ],
+          "locals": {
+            "partition": {
+              "$repr": "<function partition>"
+            },
+            "quicksort": {
+              "$repr": "<function quicksort>"
+            },
+            "a": [
+              5,
+              2,
+              8,
+              1,
+              9,
+              3
+            ]
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 5,
+          "event": "call",
+          "line": 11,
+          "frameId": 1,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 11,
+              "args": {
+                "a": [
+                  5,
+                  2,
+                  8,
+                  1,
+                  9,
+                  3
+                ],
+                "lo": 0,
+                "hi": 5
+              }
+            }
+          ],
+          "locals": {
+            "a": [
+              5,
+              2,
+              8,
+              1,
+              9,
+              3
+            ],
+            "lo": 0,
+            "hi": 5
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 6,
+          "event": "line",
+          "line": 12,
+          "frameId": 1,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 12
+            }
+          ],
+          "locals": {
+            "a": [
+              5,
+              2,
+              8,
+              1,
+              9,
+              3
+            ],
+            "lo": 0,
+            "hi": 5
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 7,
+          "event": "line",
+          "line": 14,
+          "frameId": 1,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 14
+            }
+          ],
+          "locals": {
+            "a": [
+              5,
+              2,
+              8,
+              1,
+              9,
+              3
+            ],
+            "lo": 0,
+            "hi": 5
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 8,
+          "event": "call",
+          "line": 1,
+          "frameId": 2,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 2,
+              "parentFrameId": 1,
+              "func": "partition",
+              "line": 1,
+              "args": {
+                "a": [
+                  5,
+                  2,
+                  8,
+                  1,
+                  9,
+                  3
+                ],
+                "lo": 0,
+                "hi": 5
+              }
+            }
+          ],
+          "locals": {
+            "a": [
+              5,
+              2,
+              8,
+              1,
+              9,
+              3
+            ],
+            "lo": 0,
+            "hi": 5
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 9,
+          "event": "line",
+          "line": 2,
+          "frameId": 2,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 2,
+              "parentFrameId": 1,
+              "func": "partition",
+              "line": 2
+            }
+          ],
+          "locals": {
+            "a": [
+              5,
+              2,
+              8,
+              1,
+              9,
+              3
+            ],
+            "lo": 0,
+            "hi": 5
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 10,
+          "event": "line",
+          "line": 3,
+          "frameId": 2,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 2,
+              "parentFrameId": 1,
+              "func": "partition",
+              "line": 3
+            }
+          ],
+          "locals": {
+            "a": [
+              5,
+              2,
+              8,
+              1,
+              9,
+              3
+            ],
+            "lo": 0,
+            "hi": 5,
+            "pivot": 3
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 11,
+          "event": "line",
+          "line": 4,
+          "frameId": 2,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 2,
+              "parentFrameId": 1,
+              "func": "partition",
+              "line": 4
+            }
+          ],
+          "locals": {
+            "a": [
+              5,
+              2,
+              8,
+              1,
+              9,
+              3
+            ],
+            "lo": 0,
+            "hi": 5,
+            "pivot": 3,
+            "i": 0
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 12,
+          "event": "line",
+          "line": 5,
+          "frameId": 2,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 2,
+              "parentFrameId": 1,
+              "func": "partition",
+              "line": 5
+            }
+          ],
+          "locals": {
+            "a": [
+              5,
+              2,
+              8,
+              1,
+              9,
+              3
+            ],
+            "lo": 0,
+            "hi": 5,
+            "pivot": 3,
+            "i": 0,
+            "j": 0
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 13,
+          "event": "line",
+          "line": 4,
+          "frameId": 2,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 2,
+              "parentFrameId": 1,
+              "func": "partition",
+              "line": 4
+            }
+          ],
+          "locals": {
+            "a": [
+              5,
+              2,
+              8,
+              1,
+              9,
+              3
+            ],
+            "lo": 0,
+            "hi": 5,
+            "pivot": 3,
+            "i": 0,
+            "j": 0
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 14,
+          "event": "line",
+          "line": 5,
+          "frameId": 2,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 2,
+              "parentFrameId": 1,
+              "func": "partition",
+              "line": 5
+            }
+          ],
+          "locals": {
+            "a": [
+              5,
+              2,
+              8,
+              1,
+              9,
+              3
+            ],
+            "lo": 0,
+            "hi": 5,
+            "pivot": 3,
+            "i": 0,
+            "j": 1
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 15,
+          "event": "line",
+          "line": 6,
+          "frameId": 2,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 2,
+              "parentFrameId": 1,
+              "func": "partition",
+              "line": 6
+            }
+          ],
+          "locals": {
+            "a": [
+              5,
+              2,
+              8,
+              1,
+              9,
+              3
+            ],
+            "lo": 0,
+            "hi": 5,
+            "pivot": 3,
+            "i": 0,
+            "j": 1
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 16,
+          "event": "line",
+          "line": 7,
+          "frameId": 2,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 2,
+              "parentFrameId": 1,
+              "func": "partition",
+              "line": 7
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              5,
+              8,
+              1,
+              9,
+              3
+            ],
+            "lo": 0,
+            "hi": 5,
+            "pivot": 3,
+            "i": 0,
+            "j": 1
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 17,
+          "event": "line",
+          "line": 4,
+          "frameId": 2,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 2,
+              "parentFrameId": 1,
+              "func": "partition",
+              "line": 4
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              5,
+              8,
+              1,
+              9,
+              3
+            ],
+            "lo": 0,
+            "hi": 5,
+            "pivot": 3,
+            "i": 1,
+            "j": 1
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 18,
+          "event": "line",
+          "line": 5,
+          "frameId": 2,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 2,
+              "parentFrameId": 1,
+              "func": "partition",
+              "line": 5
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              5,
+              8,
+              1,
+              9,
+              3
+            ],
+            "lo": 0,
+            "hi": 5,
+            "pivot": 3,
+            "i": 1,
+            "j": 2
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 19,
+          "event": "line",
+          "line": 4,
+          "frameId": 2,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 2,
+              "parentFrameId": 1,
+              "func": "partition",
+              "line": 4
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              5,
+              8,
+              1,
+              9,
+              3
+            ],
+            "lo": 0,
+            "hi": 5,
+            "pivot": 3,
+            "i": 1,
+            "j": 2
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 20,
+          "event": "line",
+          "line": 5,
+          "frameId": 2,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 2,
+              "parentFrameId": 1,
+              "func": "partition",
+              "line": 5
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              5,
+              8,
+              1,
+              9,
+              3
+            ],
+            "lo": 0,
+            "hi": 5,
+            "pivot": 3,
+            "i": 1,
+            "j": 3
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 21,
+          "event": "line",
+          "line": 6,
+          "frameId": 2,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 2,
+              "parentFrameId": 1,
+              "func": "partition",
+              "line": 6
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              5,
+              8,
+              1,
+              9,
+              3
+            ],
+            "lo": 0,
+            "hi": 5,
+            "pivot": 3,
+            "i": 1,
+            "j": 3
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 22,
+          "event": "line",
+          "line": 7,
+          "frameId": 2,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 2,
+              "parentFrameId": 1,
+              "func": "partition",
+              "line": 7
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              1,
+              8,
+              5,
+              9,
+              3
+            ],
+            "lo": 0,
+            "hi": 5,
+            "pivot": 3,
+            "i": 1,
+            "j": 3
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 23,
+          "event": "line",
+          "line": 4,
+          "frameId": 2,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 2,
+              "parentFrameId": 1,
+              "func": "partition",
+              "line": 4
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              1,
+              8,
+              5,
+              9,
+              3
+            ],
+            "lo": 0,
+            "hi": 5,
+            "pivot": 3,
+            "i": 2,
+            "j": 3
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 24,
+          "event": "line",
+          "line": 5,
+          "frameId": 2,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 2,
+              "parentFrameId": 1,
+              "func": "partition",
+              "line": 5
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              1,
+              8,
+              5,
+              9,
+              3
+            ],
+            "lo": 0,
+            "hi": 5,
+            "pivot": 3,
+            "i": 2,
+            "j": 4
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 25,
+          "event": "line",
+          "line": 4,
+          "frameId": 2,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 2,
+              "parentFrameId": 1,
+              "func": "partition",
+              "line": 4
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              1,
+              8,
+              5,
+              9,
+              3
+            ],
+            "lo": 0,
+            "hi": 5,
+            "pivot": 3,
+            "i": 2,
+            "j": 4
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 26,
+          "event": "line",
+          "line": 8,
+          "frameId": 2,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 2,
+              "parentFrameId": 1,
+              "func": "partition",
+              "line": 8
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              1,
+              8,
+              5,
+              9,
+              3
+            ],
+            "lo": 0,
+            "hi": 5,
+            "pivot": 3,
+            "i": 2,
+            "j": 4
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 27,
+          "event": "line",
+          "line": 9,
+          "frameId": 2,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 2,
+              "parentFrameId": 1,
+              "func": "partition",
+              "line": 9
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              1,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": 5,
+            "pivot": 3,
+            "i": 2,
+            "j": 4
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 28,
+          "event": "return",
+          "line": 9,
+          "frameId": 2,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 2,
+              "parentFrameId": 1,
+              "func": "partition",
+              "line": 9
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              1,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": 5,
+            "pivot": 3,
+            "i": 2,
+            "j": 4
+          },
+          "ids": {
+            "a": 82316416
+          },
+          "returnValue": 2
+        },
+        {
+          "i": 29,
+          "event": "line",
+          "line": 15,
+          "frameId": 1,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              1,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": 5,
+            "p": 2
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 30,
+          "event": "call",
+          "line": 11,
+          "frameId": 3,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 11,
+              "args": {
+                "a": [
+                  2,
+                  1,
+                  3,
+                  5,
+                  9,
+                  8
+                ],
+                "lo": 0,
+                "hi": 1
+              }
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              1,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": 1
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 31,
+          "event": "line",
+          "line": 12,
+          "frameId": 3,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 12
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              1,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": 1
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 32,
+          "event": "line",
+          "line": 14,
+          "frameId": 3,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              1,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": 1
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 33,
+          "event": "call",
+          "line": 1,
+          "frameId": 4,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 4,
+              "parentFrameId": 3,
+              "func": "partition",
+              "line": 1,
+              "args": {
+                "a": [
+                  2,
+                  1,
+                  3,
+                  5,
+                  9,
+                  8
+                ],
+                "lo": 0,
+                "hi": 1
+              }
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              1,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": 1
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 34,
+          "event": "line",
+          "line": 2,
+          "frameId": 4,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 4,
+              "parentFrameId": 3,
+              "func": "partition",
+              "line": 2
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              1,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": 1
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 35,
+          "event": "line",
+          "line": 3,
+          "frameId": 4,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 4,
+              "parentFrameId": 3,
+              "func": "partition",
+              "line": 3
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              1,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": 1,
+            "pivot": 1
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 36,
+          "event": "line",
+          "line": 4,
+          "frameId": 4,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 4,
+              "parentFrameId": 3,
+              "func": "partition",
+              "line": 4
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              1,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": 1,
+            "pivot": 1,
+            "i": 0
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 37,
+          "event": "line",
+          "line": 5,
+          "frameId": 4,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 4,
+              "parentFrameId": 3,
+              "func": "partition",
+              "line": 5
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              1,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": 1,
+            "pivot": 1,
+            "i": 0,
+            "j": 0
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 38,
+          "event": "line",
+          "line": 4,
+          "frameId": 4,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 4,
+              "parentFrameId": 3,
+              "func": "partition",
+              "line": 4
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              1,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": 1,
+            "pivot": 1,
+            "i": 0,
+            "j": 0
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 39,
+          "event": "line",
+          "line": 8,
+          "frameId": 4,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 4,
+              "parentFrameId": 3,
+              "func": "partition",
+              "line": 8
+            }
+          ],
+          "locals": {
+            "a": [
+              2,
+              1,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": 1,
+            "pivot": 1,
+            "i": 0,
+            "j": 0
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 40,
+          "event": "line",
+          "line": 9,
+          "frameId": 4,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 4,
+              "parentFrameId": 3,
+              "func": "partition",
+              "line": 9
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": 1,
+            "pivot": 1,
+            "i": 0,
+            "j": 0
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 41,
+          "event": "return",
+          "line": 9,
+          "frameId": 4,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 4,
+              "parentFrameId": 3,
+              "func": "partition",
+              "line": 9
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": 1,
+            "pivot": 1,
+            "i": 0,
+            "j": 0
+          },
+          "ids": {
+            "a": 82316416
+          },
+          "returnValue": 0
+        },
+        {
+          "i": 42,
+          "event": "line",
+          "line": 15,
+          "frameId": 3,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 15
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": 1,
+            "p": 0
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 43,
+          "event": "call",
+          "line": 11,
+          "frameId": 5,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 5,
+              "parentFrameId": 3,
+              "func": "quicksort",
+              "line": 11,
+              "args": {
+                "a": [
+                  1,
+                  2,
+                  3,
+                  5,
+                  9,
+                  8
+                ],
+                "lo": 0,
+                "hi": -1
+              }
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": -1
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 44,
+          "event": "line",
+          "line": 12,
+          "frameId": 5,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 5,
+              "parentFrameId": 3,
+              "func": "quicksort",
+              "line": 12
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": -1
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 45,
+          "event": "line",
+          "line": 13,
+          "frameId": 5,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 5,
+              "parentFrameId": 3,
+              "func": "quicksort",
+              "line": 13
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": -1
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 46,
+          "event": "return",
+          "line": 13,
+          "frameId": 5,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 5,
+              "parentFrameId": 3,
+              "func": "quicksort",
+              "line": 13
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": -1
+          },
+          "ids": {
+            "a": 82316416
+          },
+          "returnValue": null
+        },
+        {
+          "i": 47,
+          "event": "line",
+          "line": 16,
+          "frameId": 3,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 16
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": 1,
+            "p": 0
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 48,
+          "event": "call",
+          "line": 11,
+          "frameId": 6,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 6,
+              "parentFrameId": 3,
+              "func": "quicksort",
+              "line": 11,
+              "args": {
+                "a": [
+                  1,
+                  2,
+                  3,
+                  5,
+                  9,
+                  8
+                ],
+                "lo": 1,
+                "hi": 1
+              }
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 1,
+            "hi": 1
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 49,
+          "event": "line",
+          "line": 12,
+          "frameId": 6,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 6,
+              "parentFrameId": 3,
+              "func": "quicksort",
+              "line": 12
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 1,
+            "hi": 1
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 50,
+          "event": "line",
+          "line": 13,
+          "frameId": 6,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 6,
+              "parentFrameId": 3,
+              "func": "quicksort",
+              "line": 13
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 1,
+            "hi": 1
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 51,
+          "event": "return",
+          "line": 13,
+          "frameId": 6,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 6,
+              "parentFrameId": 3,
+              "func": "quicksort",
+              "line": 13
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 1,
+            "hi": 1
+          },
+          "ids": {
+            "a": 82316416
+          },
+          "returnValue": null
+        },
+        {
+          "i": 52,
+          "event": "return",
+          "line": 16,
+          "frameId": 3,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 3,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 16
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": 1,
+            "p": 0
+          },
+          "ids": {
+            "a": 82316416
+          },
+          "returnValue": null
+        },
+        {
+          "i": 53,
+          "event": "line",
+          "line": 16,
+          "frameId": 1,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 0,
+            "hi": 5,
+            "p": 2
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 54,
+          "event": "call",
+          "line": 11,
+          "frameId": 7,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 11,
+              "args": {
+                "a": [
+                  1,
+                  2,
+                  3,
+                  5,
+                  9,
+                  8
+                ],
+                "lo": 3,
+                "hi": 5
+              }
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 3,
+            "hi": 5
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 55,
+          "event": "line",
+          "line": 12,
+          "frameId": 7,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 12
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 3,
+            "hi": 5
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 56,
+          "event": "line",
+          "line": 14,
+          "frameId": 7,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 3,
+            "hi": 5
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 57,
+          "event": "call",
+          "line": 1,
+          "frameId": 8,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 8,
+              "parentFrameId": 7,
+              "func": "partition",
+              "line": 1,
+              "args": {
+                "a": [
+                  1,
+                  2,
+                  3,
+                  5,
+                  9,
+                  8
+                ],
+                "lo": 3,
+                "hi": 5
+              }
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 3,
+            "hi": 5
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 58,
+          "event": "line",
+          "line": 2,
+          "frameId": 8,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 8,
+              "parentFrameId": 7,
+              "func": "partition",
+              "line": 2
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 3,
+            "hi": 5
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 59,
+          "event": "line",
+          "line": 3,
+          "frameId": 8,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 8,
+              "parentFrameId": 7,
+              "func": "partition",
+              "line": 3
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 3,
+            "hi": 5,
+            "pivot": 8
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 60,
+          "event": "line",
+          "line": 4,
+          "frameId": 8,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 8,
+              "parentFrameId": 7,
+              "func": "partition",
+              "line": 4
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 3,
+            "hi": 5,
+            "pivot": 8,
+            "i": 3
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 61,
+          "event": "line",
+          "line": 5,
+          "frameId": 8,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 8,
+              "parentFrameId": 7,
+              "func": "partition",
+              "line": 5
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 3,
+            "hi": 5,
+            "pivot": 8,
+            "i": 3,
+            "j": 3
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 62,
+          "event": "line",
+          "line": 6,
+          "frameId": 8,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 8,
+              "parentFrameId": 7,
+              "func": "partition",
+              "line": 6
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 3,
+            "hi": 5,
+            "pivot": 8,
+            "i": 3,
+            "j": 3
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 63,
+          "event": "line",
+          "line": 7,
+          "frameId": 8,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 8,
+              "parentFrameId": 7,
+              "func": "partition",
+              "line": 7
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 3,
+            "hi": 5,
+            "pivot": 8,
+            "i": 3,
+            "j": 3
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 64,
+          "event": "line",
+          "line": 4,
+          "frameId": 8,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 8,
+              "parentFrameId": 7,
+              "func": "partition",
+              "line": 4
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 3,
+            "hi": 5,
+            "pivot": 8,
+            "i": 4,
+            "j": 3
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 65,
+          "event": "line",
+          "line": 5,
+          "frameId": 8,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 8,
+              "parentFrameId": 7,
+              "func": "partition",
+              "line": 5
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 3,
+            "hi": 5,
+            "pivot": 8,
+            "i": 4,
+            "j": 4
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 66,
+          "event": "line",
+          "line": 4,
+          "frameId": 8,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 8,
+              "parentFrameId": 7,
+              "func": "partition",
+              "line": 4
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 3,
+            "hi": 5,
+            "pivot": 8,
+            "i": 4,
+            "j": 4
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 67,
+          "event": "line",
+          "line": 8,
+          "frameId": 8,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 8,
+              "parentFrameId": 7,
+              "func": "partition",
+              "line": 8
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              9,
+              8
+            ],
+            "lo": 3,
+            "hi": 5,
+            "pivot": 8,
+            "i": 4,
+            "j": 4
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 68,
+          "event": "line",
+          "line": 9,
+          "frameId": 8,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 8,
+              "parentFrameId": 7,
+              "func": "partition",
+              "line": 9
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              8,
+              9
+            ],
+            "lo": 3,
+            "hi": 5,
+            "pivot": 8,
+            "i": 4,
+            "j": 4
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 69,
+          "event": "return",
+          "line": 9,
+          "frameId": 8,
+          "func": "partition",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 14
+            },
+            {
+              "frameId": 8,
+              "parentFrameId": 7,
+              "func": "partition",
+              "line": 9
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              8,
+              9
+            ],
+            "lo": 3,
+            "hi": 5,
+            "pivot": 8,
+            "i": 4,
+            "j": 4
+          },
+          "ids": {
+            "a": 82316416
+          },
+          "returnValue": 4
+        },
+        {
+          "i": 70,
+          "event": "line",
+          "line": 15,
+          "frameId": 7,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 15
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              8,
+              9
+            ],
+            "lo": 3,
+            "hi": 5,
+            "p": 4
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 71,
+          "event": "call",
+          "line": 11,
+          "frameId": 9,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 9,
+              "parentFrameId": 7,
+              "func": "quicksort",
+              "line": 11,
+              "args": {
+                "a": [
+                  1,
+                  2,
+                  3,
+                  5,
+                  8,
+                  9
+                ],
+                "lo": 3,
+                "hi": 3
+              }
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              8,
+              9
+            ],
+            "lo": 3,
+            "hi": 3
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 72,
+          "event": "line",
+          "line": 12,
+          "frameId": 9,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 9,
+              "parentFrameId": 7,
+              "func": "quicksort",
+              "line": 12
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              8,
+              9
+            ],
+            "lo": 3,
+            "hi": 3
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 73,
+          "event": "line",
+          "line": 13,
+          "frameId": 9,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 9,
+              "parentFrameId": 7,
+              "func": "quicksort",
+              "line": 13
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              8,
+              9
+            ],
+            "lo": 3,
+            "hi": 3
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 74,
+          "event": "return",
+          "line": 13,
+          "frameId": 9,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 15
+            },
+            {
+              "frameId": 9,
+              "parentFrameId": 7,
+              "func": "quicksort",
+              "line": 13
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              8,
+              9
+            ],
+            "lo": 3,
+            "hi": 3
+          },
+          "ids": {
+            "a": 82316416
+          },
+          "returnValue": null
+        },
+        {
+          "i": 75,
+          "event": "line",
+          "line": 16,
+          "frameId": 7,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 16
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              8,
+              9
+            ],
+            "lo": 3,
+            "hi": 5,
+            "p": 4
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 76,
+          "event": "call",
+          "line": 11,
+          "frameId": 10,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 10,
+              "parentFrameId": 7,
+              "func": "quicksort",
+              "line": 11,
+              "args": {
+                "a": [
+                  1,
+                  2,
+                  3,
+                  5,
+                  8,
+                  9
+                ],
+                "lo": 5,
+                "hi": 5
+              }
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              8,
+              9
+            ],
+            "lo": 5,
+            "hi": 5
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 77,
+          "event": "line",
+          "line": 12,
+          "frameId": 10,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 10,
+              "parentFrameId": 7,
+              "func": "quicksort",
+              "line": 12
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              8,
+              9
+            ],
+            "lo": 5,
+            "hi": 5
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 78,
+          "event": "line",
+          "line": 13,
+          "frameId": 10,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 10,
+              "parentFrameId": 7,
+              "func": "quicksort",
+              "line": 13
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              8,
+              9
+            ],
+            "lo": 5,
+            "hi": 5
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 79,
+          "event": "return",
+          "line": 13,
+          "frameId": 10,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 10,
+              "parentFrameId": 7,
+              "func": "quicksort",
+              "line": 13
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              8,
+              9
+            ],
+            "lo": 5,
+            "hi": 5
+          },
+          "ids": {
+            "a": 82316416
+          },
+          "returnValue": null
+        },
+        {
+          "i": 80,
+          "event": "return",
+          "line": 16,
+          "frameId": 7,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            },
+            {
+              "frameId": 7,
+              "parentFrameId": 1,
+              "func": "quicksort",
+              "line": 16
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              8,
+              9
+            ],
+            "lo": 3,
+            "hi": 5,
+            "p": 4
+          },
+          "ids": {
+            "a": 82316416
+          },
+          "returnValue": null
+        },
+        {
+          "i": 81,
+          "event": "return",
+          "line": 16,
+          "frameId": 1,
+          "func": "quicksort",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 19
+            },
+            {
+              "frameId": 1,
+              "parentFrameId": 0,
+              "func": "quicksort",
+              "line": 16
+            }
+          ],
+          "locals": {
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              8,
+              9
+            ],
+            "lo": 0,
+            "hi": 5,
+            "p": 2
+          },
+          "ids": {
+            "a": 82316416
+          },
+          "returnValue": null
+        },
+        {
+          "i": 82,
+          "event": "line",
+          "line": 20,
+          "frameId": 0,
+          "func": "<module>",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 20
+            }
+          ],
+          "locals": {
+            "partition": {
+              "$repr": "<function partition>"
+            },
+            "quicksort": {
+              "$repr": "<function quicksort>"
+            },
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              8,
+              9
+            ]
+          },
+          "ids": {
+            "a": 82316416
+          }
+        },
+        {
+          "i": 83,
+          "event": "return",
+          "line": 20,
+          "frameId": 0,
+          "func": "<module>",
+          "stack": [
+            {
+              "frameId": 0,
+              "parentFrameId": null,
+              "func": "<module>",
+              "line": 20
+            }
+          ],
+          "locals": {
+            "partition": {
+              "$repr": "<function partition>"
+            },
+            "quicksort": {
+              "$repr": "<function quicksort>"
+            },
+            "a": [
+              1,
+              2,
+              3,
+              5,
+              8,
+              9
+            ]
+          },
+          "ids": {
+            "a": 82316416
+          },
+          "stdout": "[1, 2, 3, 5, 8, 9]\n",
+          "returnValue": null
+        }
+      ],
+      "truncated": false,
+      "stdout": "[1, 2, 3, 5, 8, 9]\n"
+    },
+    "annotations": {
+      "6": {
+        "en": "An empty range or a range of one element is already sorted, which gives the recursion its base case.",
+        "pl": "Pusty zakres lub zakres jednoelementowy jest już posortowany, więc stanowi przypadek bazowy rekurencji."
+      },
+      "9": {
+        "en": "Using the last element as the pivot lets the scan leave it in place until the partition boundary is known.",
+        "pl": "Wybór ostatniego elementu jako osiowego pozwala zostawić go na miejscu, dopóki nie ustalimy granicy podziału."
+      },
+      "12": {
+        "en": "The pointer `i` marks the first slot after the elements at most as large as the pivot.",
+        "pl": "Wskaźnik `i` wyznacza pierwszą pozycję za elementami nie większymi od elementu osiowego."
+      },
+      "15": {
+        "en": "Moving this value across the boundary extends the prefix of values at most as large as the pivot.",
+        "pl": "Przeniesienie tej wartości przez granicę wydłuża prefiks elementów nie większych od elementu osiowego."
+      },
+      "26": {
+        "en": "Putting the pivot at the boundary fixes its final index because all larger elements are to its right.",
+        "pl": "Umieszczenie elementu osiowego na granicy ustala jego końcowy indeks, bo wszystkie większe elementy są po jego prawej stronie."
+      },
+      "29": {
+        "en": "The call stack holds the unfinished right range while the left range is sorted. Both recursive calls can skip the pivot.",
+        "pl": "Stos wywołań przechowuje niedokończony prawy zakres podczas sortowania lewego. Oba wywołania rekurencyjne mogą pominąć element osiowy."
+      }
+    },
+    "structures": [
+      {
+        "variable": "a",
+        "as": "array",
+        "pointers": [
+          "lo",
+          "hi",
+          "i",
+          "j",
+          "p"
+        ]
+      }
+    ],
+    "playback": "lines"
+  },
+  "steps": [
+    {
+      "text": {
+        "en": "Every recursive algorithm needs a stopping rule. A range with zero or one element is already sorted.",
+        "pl": "Każdy algorytm rekurencyjny potrzebuje warunku stopu. Przedział z zerem lub jednym elementem jest już posortowany."
+      },
+      "highlight": [
+        "line:12",
+        "line:13"
+      ],
+      "visualState": {
+        "traceStep": 6
+      }
+    },
+    {
+      "text": {
+        "en": "Partition picks the last element as the **pivot** (element osiowy). Everything else will be compared with it.",
+        "pl": "Funkcja partition wybiera ostatni element jako **element osiowy** (pivot). Wszystkie pozostałe będą z nim porównywane."
+      },
+      "highlight": [
+        "line:2",
+        "var:a[5]"
+      ],
+      "visualState": {
+        "traceStep": 9
+      }
+    },
+    {
+      "text": {
+        "en": "Two pointers scan the range: `j` looks at each element, `i` marks where the next small element goes. Small elements get swapped behind `i`.",
+        "pl": "Dwa wskaźniki przeglądają przedział: `j` sprawdza każdy element, a `i` wskazuje, gdzie trafi następny mały element. Małe elementy są zamieniane za `i`."
+      },
+      "latex": "\\text{invariant: } a[\\text{lo}..i-1] \\le \\text{pivot} < a[i..j-1]",
+      "highlight": [
+        "line:5",
+        "line:6",
+        "var:i",
+        "var:j"
+      ],
+      "visualState": {
+        "traceStep": 15
+      }
+    },
+    {
+      "text": {
+        "en": "When the scan ends, the pivot is swapped to the boundary `i`. Smaller values are left of it, larger ones right: the pivot is in its final place.",
+        "pl": "Po przejściu pętli element osiowy zamieniamy na granicę `i`. Mniejsze wartości są po lewej, większe po prawej: element osiowy jest na ostatecznym miejscu."
+      },
+      "highlight": [
+        "line:8",
+        "var:a[2]",
+        "var:a[5]"
+      ],
+      "visualState": {
+        "traceStep": 26
+      }
+    },
+    {
+      "text": {
+        "en": "Now the same procedure runs on each side. The call stack remembers the right half while the left half is being sorted.",
+        "pl": "Teraz ta sama procedura działa na każdej stronie. Stos wywołań pamięta prawą połowę, gdy sortowana jest lewa."
+      },
+      "highlight": [
+        "line:15",
+        "line:16"
+      ],
+      "visualState": {
+        "traceStep": 29
+      }
+    },
+    {
+      "text": {
+        "en": "Each level of recursion does $O(n)$ comparisons in total. Good pivots halve the range, giving about $\\log_2 n$ levels.",
+        "pl": "Każdy poziom rekurencji wykonuje łącznie $O(n)$ porównań. Dobre elementy osiowe dzielą przedział na pół, co daje około $\\log_2 n$ poziomów."
+      },
+      "latex": "T(n) = 2\\,T\\!\\left(\\tfrac{n}{2}\\right) + O(n) \\;\\Rightarrow\\; T(n) = O(n\\log n)",
+      "highlight": [
+        "line:14"
+      ],
+      "visualState": {
+        "traceStep": 29
+      }
+    }
+  ],
+  "misconceptions": [
+    {
+      "en": "\"Quicksort is always $O(n \\log n)$.\" With the last element as pivot, an already sorted array gives the worst split every time: $O(n^2)$.",
+      "pl": "„Quicksort zawsze działa w $O(n \\log n)$.” Gdy elementem osiowym jest ostatni element, już posortowana tablica za każdym razem daje najgorszy podział: $O(n^2)$."
+    },
+    {
+      "en": "\"Partition sorts the two halves.\" It only separates smaller from larger values; each half is still unsorted until its own recursive call.",
+      "pl": "„Podział sortuje obie połowy.” On tylko oddziela mniejsze wartości od większych; każda połowa pozostaje nieposortowana aż do własnego wywołania rekurencyjnego."
+    },
+    {
+      "en": "\"Quicksort copies the array into new lists.\" This version works in place by swapping; the only extra memory is the call stack.",
+      "pl": "„Quicksort kopiuje tablicę do nowych list.” Ta wersja działa w miejscu, zamieniając elementy; jedyna dodatkowa pamięć to stos wywołań."
+    }
+  ],
+  "check": {
+    "question": {
+      "en": "In the first call `partition(a, 0, 5)` on 6 elements, how many times is the comparison `a[j] <= pivot` executed?",
+      "pl": "Ile razy w pierwszym wywołaniu `partition(a, 0, 5)` dla 6 elementów wykonywane jest porównanie `a[j] <= pivot`?"
+    },
+    "answerType": "number",
+    "expected": "5",
+    "tolerance": 0,
+    "hint": {
+      "en": "Look at `range(lo, hi)`: which values does `j` take?",
+      "pl": "Spójrz na `range(lo, hi)`: jakie wartości przyjmuje `j`?"
+    },
+    "explanation": {
+      "en": "`j` runs over `range(0, 5)`, i.e. 0..4: every element except the pivot is compared once, so $n - 1 = 5$ comparisons.",
+      "pl": "`j` przebiega `range(0, 5)`, czyli 0..4: każdy element poza osiowym jest porównany raz, więc $n - 1 = 5$ porównań."
+    }
+  },
+  "summary": {
+    "en": "Quicksort picks a pivot, partitions the range so smaller values go left and larger go right (the pivot lands in its final spot), then recursively sorts both sides. On average that takes $O(n\\log n)$; a bad pivot choice degrades it to $O(n^2)$.",
+    "pl": "Quicksort wybiera element osiowy, dzieli przedział tak, że mniejsze wartości idą na lewo, a większe na prawo (element osiowy trafia na ostateczne miejsce), a potem rekurencyjnie sortuje obie strony. Średnio zajmuje to $O(n\\log n)$; zły wybór elementu osiowego pogarsza to do $O(n^2)$."
+  }
+}
