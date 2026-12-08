@@ -33,6 +33,7 @@
     "examples",
     "skill",
     "README.md",
+    "README.pl.md",
     "LICENSE"
   ],
   "scripts": {

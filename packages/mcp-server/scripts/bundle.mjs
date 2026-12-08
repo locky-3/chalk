@@ -49,5 +49,6 @@ for (const f of ["sympy_check.py", "tracer.py"]) {
 cpSync(join(repo, "examples"), join(pkgDir, "examples"), { recursive: true, filter: (src) => !src.endsWith(".md") });
 cpSync(join(repo, "skills/chalk"), join(pkgDir, "skill"), { recursive: true });
 cpSync(join(repo, "README.md"), join(pkgDir, "README.md"));
+cpSync(join(repo, "README.pl.md"), join(pkgDir, "README.pl.md"));
 cpSync(join(repo, "LICENSE"), join(pkgDir, "LICENSE"));
 console.error("[bundle] chalk-mcp package assembled");
